@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6750A4" />
+  <title>404 — 页面走丢了</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+      gap: 24px;
+    }
+    .error-code {
+      font-size: clamp(6rem, 20vw, 12rem);
+      font-weight: 200;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.04em;
+    }
+    .error-title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+    .error-desc {
+      color: var(--md-sys-color-on-surface-variant);
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div class="error-code">404</div>
+  <div class="error-title">页面走丢了 🛸</div>
+  <div class="error-desc">
+    这里什么都没有，也许链接打错了，或者这页根本不存在。
+    <br />
+    不如回到主页看看？
+  </div>
+  <a href="./" class="btn btn--filled">← 回到主页</a>
+
+  <script>
+    // 复用主题逻辑的极简版（不依赖 script.js 的完整初始化）
+    (() => {
+      const saved = localStorage.getItem('m3-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+      // 复用动态色
+      const savedSeed = localStorage.getItem('m3-seed');
+      if (savedSeed) {
+        // 直接调用主页面的函数，404 页面本身不应该被动态替换太多
+        // 这里简单通过 applyPalette 来同步色板
+        // 但因为 script.js 没加载，直接加载它
+        const s = document.createElement('script');
+        s.src = 'script.js';
+        document.body.appendChild(s);
+      }
+    })();
+  </script>
+</body>
+</html>
