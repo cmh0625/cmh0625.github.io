@@ -1,10 +1,12 @@
 /* ============================================================
-   Material Design 3 主页 — 交互脚本
-   核心功能：
-     1. 从图片动态取色 → 生成完整 M3 色板（HSL 近似 HCT）
-     2. 亮/暗主题切换（尊重系统偏好 + 本地存储）
-     3. GitHub API 拉取公开项目
-     4. 打字机效果、FAB 显示/隐藏、Snackbar
+   Material Design 3 主页 — 交互脚本 v2
+   新功能：
+     - 平台检测：PC 默认 Windows 蓝，手机默认当前主色
+     - 主题自动模式（跟随系统亮/暗），手动切换可选
+     - 调色盘弹出：预制 18 色 + HTML5 color picker + 图片取色
+     - 项目 "未完成" 标记（无描述 或 无 release）
+     - 隐藏下载入口 + 防爬（download.html 独立页）
+     - 快捷链接下拉菜单
    ============================================================ */
 
 (() => {
@@ -18,60 +20,112 @@
     '永远在路上的学习者',
     '用 Material 3 打造这个主页 ✨'
   ];
-  const DEFAULT_SEED = '#6750A4';   // 默认种子色
+  const CONTACT_EMAIL = 'cmh110625@outlook.com';
+
+  // 预制调色盘（仿照截图，风格统一）
+  // 两行，每行 9 色
+  const PRESET_COLORS = [
+    '#E53935', '#EC407A', '#F06292', '#4FC3F7', '#EF9A9A', '#FFB74D', '#BCAAA4', '#81C784', '#81D4FA',
+    '#7E57C2', '#5C6BC0', '#2E7D32', '#6D4C41', '#8D6E63', '#00796B', '#C62828', '#3949AB', '#546E7A',
+  ];
+
+  // 平台默认种子色：
+  //   Windows 蓝 #0078D4
+  //   其他（含手机）使用 M3 默认紫 #6750A4
+  function detectDefaultSeed() {
+    const ua = navigator.userAgent.toLowerCase();
+    const isWindows = ua.includes('windows');
+    const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua);
+
+    if (isWindows) return '#0078D4';
+    // 其他桌面（Mac/Linux）也给个偏蓝的，和 Windows 区别不大
+    if (!isMobile) return '#0078D4';
+    return '#6750A4';  // 手机：默认 M3 紫
+  }
 
   // ---------- 状态 ----------
-  let theme = null;                   // 'light' | 'dark' | null(跟随系统)
-  let dynamicSeed = null;             // 当前动态取色的种子色
+  let themeMode = 'auto';     // 'auto' | 'light' | 'dark'
+  let dynamicSeed = null;
 
   // ============================================================
-  // 1. 主题初始化
+  // 1. 主题系统（支持 auto）
   // ============================================================
   function initTheme() {
-    const saved = localStorage.getItem('m3-theme');
-    if (saved === 'light' || saved === 'dark') {
-      theme = saved;
-      document.documentElement.setAttribute('data-theme', saved);
-    } else {
-      theme = null;
-      document.documentElement.removeAttribute('data-theme');
+    const saved = localStorage.getItem('m3-theme-mode');
+    if (saved === 'auto' || saved === 'light' || saved === 'dark') {
+      themeMode = saved;
     }
+    applyTheme();
+
+    // 系统主题变化时 auto 模式自动跟随
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   }
 
-  function toggleTheme() {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const currentIsDark = theme
-      ? theme === 'dark'
-      : prefersDark;
-    const next = currentIsDark ? 'light' : 'dark';
-    theme = next;
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('m3-theme', next);
-    showSnackbar(`已切换到${next === 'dark' ? '暗色' : '亮色'}主题`);
+  function applyTheme() {
+    let isDark;
+    if (themeMode === 'auto') {
+      isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } else {
+      isDark = themeMode === 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    updateThemeButtonUI();
+  }
+
+  function updateThemeButtonUI() {
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.title = themeMode === 'auto'
+      ? '自动模式（跟随系统）'
+      : themeMode === 'dark' ? '暗色模式' : '亮色模式';
+    // 长按进入自动模式
+  }
+
+  // 点击：auto → dark → light → auto 循环
+  function cycleTheme() {
+    const next = themeMode === 'auto' ? 'dark'
+              : themeMode === 'dark' ? 'light'
+              : 'auto';
+    themeMode = next;
+    localStorage.setItem('m3-theme-mode', next);
+    applyTheme();
+
+    const label = next === 'auto' ? '自动模式'
+                : next === 'dark' ? '暗色模式' : '亮色模式';
+    showSnackbar(`已切换到${label}`);
+  }
+
+  // 长按（500ms）切回自动
+  let themePressTimer = null;
+  function themeTogglePressStart() {
+    themePressTimer = setTimeout(() => {
+      if (themeMode !== 'auto') {
+        themeMode = 'auto';
+        localStorage.setItem('m3-theme-mode', 'auto');
+        applyTheme();
+        showSnackbar('已恢复自动模式');
+      }
+      themePressTimer = null;
+    }, 600);
+  }
+  function themeTogglePressEnd() {
+    if (themePressTimer) { clearTimeout(themePressTimer); themePressTimer = null; }
   }
 
   // ============================================================
-  // 2. 颜色工具函数
+  // 2. 颜色工具 & M3 色板生成（核心）
   // ============================================================
 
-  /** hex → {r, g, b} (0-255) */
   function hexToRgb(hex) {
     hex = hex.replace('#', '');
     if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
     const n = parseInt(hex, 16);
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
   }
-
-  /** {r,g,b} → hex */
   function rgbToHex({ r, g, b }) {
-    const c = x => {
-      const s = Math.round(x).toString(16);
-      return s.length < 2 ? '0' + s : s;
-    };
+    const c = x => { const s = Math.round(x).toString(16); return s.length < 2 ? '0' + s : s; };
     return '#' + c(r) + c(g) + c(b);
   }
-
-  /** RGB → HSL (h: 0-360, s/l: 0-1) */
   function rgbToHsl({ r, g, b }) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -89,8 +143,6 @@
     }
     return { h, s, l };
   }
-
-  /** HSL → RGB */
   function hslToRgb({ h, s, l }) {
     h /= 360;
     if (s === 0) return { r: l * 255, g: l * 255, b: l * 255 };
@@ -110,15 +162,13 @@
     };
   }
 
-  /** 调整亮度/饱和度 (hex, amount -1..1) */
-  function adjust(hex, lightnessDelta = 0, saturationDelta = 0) {
-    const hsl = rgbToHsl(hexToRgb(hex));
-    hsl.l = Math.max(0, Math.min(1, hsl.l + lightnessDelta));
-    hsl.s = Math.max(0, Math.min(1, hsl.s + saturationDelta));
-    return rgbToHex(hslToRgb(hsl));
+  function relativeLuminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   }
-
-  /** 取两个颜色中间色 */
+  function onColorOf(hex) {
+    return relativeLuminance(hex) > 0.5 ? '#1D1B20' : '#FFFFFF';
+  }
   function mix(a, b, ratio = 0.5) {
     const ar = hexToRgb(a), br = hexToRgb(b);
     return rgbToHex({
@@ -128,218 +178,192 @@
     });
   }
 
-  // ============================================================
-  // 3. Material 3 色板生成（基于种子色）
-  //    原理：
-  //    - 以种子色的色相为基准
-  //    - secondary: 色相 +20°
-  //    - tertiary: 色相 -60° (或 +60°)
-  //    - 分别生成 light / dark 的 tones
-  //    近似 M3 的 HCT tones
-  // ============================================================
-
   /**
-   * 从种子色生成 M3 完整 color tokens
-   * @param {string} seed - 十六进制颜色
+   * 从种子色生成 M3 完整 color tokens（HSL 近似）
+   * 色相分配：primary = seed色相, secondary = seed + 20°, tertiary = seed - 60°
    */
   function generateM3Palette(seed) {
     const seedHsl = rgbToHsl(hexToRgb(seed));
-    const { h: h0 } = seedHsl;
-
-    // 确保有足够饱和度（避免灰色种子导致整个色板没颜色）
+    const h0 = seedHsl.h;
     const sat = Math.max(0.35, seedHsl.s);
 
-    // 三个色彩角色的基础色相
     const primaryHue   = h0;
     const secondaryHue = (h0 + 20 + 360) % 360;
     const tertiaryHue  = (h0 - 60 + 360) % 360;
 
-    // ---- 通用 helper：生成某角色在某主题下的一组 tones ----
-    // light tone: main ~0.42, container ~0.90
-    // dark  tone: main ~0.80, container ~0.30
+    // light tokens
     function lightTone(hue, isPrimary = true) {
-      const mainSat   = isPrimary ? sat : Math.max(0.25, sat - 0.1);
-      const mainLight = isPrimary ? 0.52 : 0.50;
+      const mainSat = isPrimary ? sat : Math.max(0.25, sat - 0.1);
       return {
-        color: rgbToHex(hslToRgb({ h: hue, s: mainSat, l: mainLight })),
-        container: rgbToHex(hslToRgb({ h: hue, s: Math.min(1, sat + 0.05), l: 0.90 })),
+        color:     rgbToHex(hslToRgb({ h: hue, s: mainSat,             l: isPrimary ? 0.52 : 0.50 })),
+        container: rgbToHex(hslToRgb({ h: hue, s: Math.min(1, sat+0.05), l: 0.90 })),
       };
     }
+    // dark tokens
     function darkTone(hue, isPrimary = true) {
-      const mainSat   = isPrimary ? Math.max(0.25, sat - 0.05) : Math.max(0.2, sat - 0.15);
+      const mainSat = isPrimary ? Math.max(0.25, sat - 0.05) : Math.max(0.2, sat - 0.15);
       return {
-        color: rgbToHex(hslToRgb({ h: hue, s: mainSat, l: 0.80 })),
-        container: rgbToHex(hslToRgb({ h: hue, s: Math.min(1, sat + 0.1), l: 0.30 })),
+        color:     rgbToHex(hslToRgb({ h: hue, s: mainSat,             l: 0.80 })),
+        container: rgbToHex(hslToRgb({ h: hue, s: Math.min(1, sat+0.1), l: 0.30 })),
       };
     }
 
     const lightP = {
-      primary:   lightTone(primaryHue,   true),
+      primary:   lightTone(primaryHue, true),
       secondary: lightTone(secondaryHue, false),
-      tertiary:  lightTone(tertiaryHue,  false),
+      tertiary:  lightTone(tertiaryHue, false),
     };
     const darkP = {
-      primary:   darkTone(primaryHue,   true),
+      primary:   darkTone(primaryHue, true),
       secondary: darkTone(secondaryHue, false),
-      tertiary:  darkTone(tertiaryHue,  false),
+      tertiary:  darkTone(tertiaryHue, false),
     };
 
-    // ---- on-color：容器上的文字颜色（对比）----
     function onOfContainer(hex) {
-      // 相对亮度
-      const { r, g, b } = hexToRgb(hex);
-      const L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return L > 0.5 ? '#1D1B20' : '#FFFFFF';
-    }
-    function onOfColor(hex) {
-      const { r, g, b } = hexToRgb(hex);
-      const L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return L > 0.5 ? '#1D1B20' : '#FFFFFF';
+      return relativeLuminance(hex) > 0.5 ? '#1D1B20' : '#FFFFFF';
     }
 
-    // ---- Surface tones ----
-    // 从 primary 的极淡/极深衍生，让 surface 也带主色色调
-    const surfaceLight = rgbToHex(hslToRgb({ h: primaryHue, s: 0.02, l: 0.985 }));
-    const surfaceContainerLight = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.955 }));
-    const surfaceContainerHighLight = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.915 }));
-
-    const surfaceDark = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.085 }));
-    const surfaceContainerDark = rgbToHex(hslToRgb({ h: primaryHue, s: 0.04, l: 0.135 }));
-    const surfaceContainerHighDark = rgbToHex(hslToRgb({ h: primaryHue, s: 0.04, l: 0.185 }));
+    // Surface 从主色派生，带微弱主色色相
+    const makeSurfaceLight = () => {
+      const s1 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.02, l: 0.985 }));
+      const s2 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.955 }));
+      const s3 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.915 }));
+      const s4 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.880 }));
+      return { s1, s2, s3, s4 };
+    };
+    const makeSurfaceDark = () => {
+      const s1 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.03, l: 0.085 }));
+      const s2 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.04, l: 0.135 }));
+      const s3 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.04, l: 0.185 }));
+      const s4 = rgbToHex(hslToRgb({ h: primaryHue, s: 0.04, l: 0.220 }));
+      return { s1, s2, s3, s4 };
+    };
+    const SL = makeSurfaceLight();
+    const SD = makeSurfaceDark();
 
     return {
       light: {
         primary: lightP.primary.color,
-        onPrimary: onOfColor(lightP.primary.color),
+        onPrimary: onColorOf(lightP.primary.color),
         primaryContainer: lightP.primary.container,
         onPrimaryContainer: onOfContainer(lightP.primary.container),
-
         secondary: lightP.secondary.color,
-        onSecondary: onOfColor(lightP.secondary.color),
+        onSecondary: onColorOf(lightP.secondary.color),
         secondaryContainer: lightP.secondary.container,
         onSecondaryContainer: onOfContainer(lightP.secondary.container),
-
         tertiary: lightP.tertiary.color,
-        onTertiary: onOfColor(lightP.tertiary.color),
+        onTertiary: onColorOf(lightP.tertiary.color),
         tertiaryContainer: lightP.tertiary.container,
         onTertiaryContainer: onOfContainer(lightP.tertiary.container),
-
-        surface: surfaceLight,
-        surfaceDim: adjust(surfaceLight, -0.03),
-        surfaceBright: surfaceLight,
-        surfaceContainerLowest: mix(surfaceLight, '#FFFFFF', 0.6),
-        surfaceContainerLow: mix(surfaceLight, surfaceContainerLight, 0.5),
-        surfaceContainer: surfaceContainerLight,
-        surfaceContainerHigh: surfaceContainerHighLight,
-        surfaceContainerHighest: adjust(surfaceContainerHighLight, -0.04),
-
-        onSurface: '#1D1B20',
-        onSurfaceVariant: '#49454F',
-        outline: '#79747E',
-        outlineVariant: '#CAC4D0',
+        surface: SL.s1, surfaceDim: mix(SL.s1, '#000000', 0.03),
+        surfaceBright: SL.s1, surfaceContainerLowest: mix(SL.s1, '#FFFFFF', 0.6),
+        surfaceContainerLow: mix(SL.s1, SL.s2, 0.5), surfaceContainer: SL.s2,
+        surfaceContainerHigh: SL.s3, surfaceContainerHighest: SL.s4,
+        onSurface: '#1D1B20', onSurfaceVariant: '#49454F',
+        outline: '#79747E', outlineVariant: '#CAC4D0',
       },
       dark: {
         primary: darkP.primary.color,
-        onPrimary: onOfColor(darkP.primary.color),
+        onPrimary: onColorOf(darkP.primary.color),
         primaryContainer: darkP.primary.container,
         onPrimaryContainer: onOfContainer(darkP.primary.container),
-
         secondary: darkP.secondary.color,
-        onSecondary: onOfColor(darkP.secondary.color),
+        onSecondary: onColorOf(darkP.secondary.color),
         secondaryContainer: darkP.secondary.container,
         onSecondaryContainer: onOfContainer(darkP.secondary.container),
-
         tertiary: darkP.tertiary.color,
-        onTertiary: onOfColor(darkP.tertiary.color),
+        onTertiary: onColorOf(darkP.tertiary.color),
         tertiaryContainer: darkP.tertiary.container,
         onTertiaryContainer: onOfContainer(darkP.tertiary.container),
-
-        surface: surfaceDark,
-        surfaceDim: surfaceDark,
-        surfaceBright: adjust(surfaceDark, 0.10),
-        surfaceContainerLowest: adjust(surfaceDark, -0.03),
-        surfaceContainerLow: surfaceContainerDark,
-        surfaceContainer: adjust(surfaceContainerDark, 0.03),
-        surfaceContainerHigh: surfaceContainerHighDark,
-        surfaceContainerHighest: adjust(surfaceContainerHighDark, 0.04),
-
-        onSurface: '#E6E0E9',
-        onSurfaceVariant: '#CAC4D0',
-        outline: '#938F99',
-        outlineVariant: '#49454F',
+        surface: SD.s1, surfaceDim: SD.s1,
+        surfaceBright: mix(SD.s1, '#FFFFFF', 0.12),
+        surfaceContainerLowest: mix(SD.s1, '#000000', 0.15),
+        surfaceContainerLow: SD.s2, surfaceContainer: mix(SD.s2, '#000000', 0.03),
+        surfaceContainerHigh: SD.s3, surfaceContainerHighest: SD.s4,
+        onSurface: '#E6E0E9', onSurfaceVariant: '#CAC4D0',
+        outline: '#938F99', outlineVariant: '#49454F',
       },
     };
   }
 
-  /** 把生成的色板应用到 :root 和 [data-theme="dark"] 上 */
   function applyPalette(seed) {
     const palette = generateM3Palette(seed);
-    const mappings = [
-      ['primary',               '--md-sys-color-primary'],
-      ['onPrimary',             '--md-sys-color-on-primary'],
-      ['primaryContainer',      '--md-sys-color-primary-container'],
-      ['onPrimaryContainer',    '--md-sys-color-on-primary-container'],
-      ['secondary',             '--md-sys-color-secondary'],
-      ['onSecondary',           '--md-sys-color-on-secondary'],
-      ['secondaryContainer',    '--md-sys-color-secondary-container'],
-      ['onSecondaryContainer',  '--md-sys-color-on-secondary-container'],
-      ['tertiary',              '--md-sys-color-tertiary'],
-      ['onTertiary',            '--md-sys-color-on-tertiary'],
-      ['tertiaryContainer',     '--md-sys-color-tertiary-container'],
-      ['onTertiaryContainer',   '--md-sys-color-on-tertiary-container'],
-      ['surface',               '--md-sys-color-surface'],
-      ['surfaceDim',            '--md-sys-color-surface-dim'],
-      ['surfaceBright',         '--md-sys-color-surface-bright'],
-      ['surfaceContainerLowest','--md-sys-color-surface-container-lowest'],
-      ['surfaceContainerLow',   '--md-sys-color-surface-container-low'],
-      ['surfaceContainer',      '--md-sys-color-surface-container'],
-      ['surfaceContainerHigh',  '--md-sys-color-surface-container-high'],
-      ['surfaceContainerHighest','--md-sys-color-surface-container-highest'],
-      ['onSurface',             '--md-sys-color-on-surface'],
-      ['onSurfaceVariant',      '--md-sys-color-on-surface-variant'],
-      ['outline',               '--md-sys-color-outline'],
-      ['outlineVariant',        '--md-sys-color-outline-variant'],
+    const keys = [
+      'primary','onPrimary','primaryContainer','onPrimaryContainer',
+      'secondary','onSecondary','secondaryContainer','onSecondaryContainer',
+      'tertiary','onTertiary','tertiaryContainer','onTertiaryContainer',
+      'surface','surfaceDim','surfaceBright','surfaceContainerLowest',
+      'surfaceContainerLow','surfaceContainer','surfaceContainerHigh','surfaceContainerHighest',
+      'onSurface','onSurfaceVariant','outline','outlineVariant',
     ];
+    const vars = {
+      primary: '--md-sys-color-primary',
+      onPrimary: '--md-sys-color-on-primary',
+      primaryContainer: '--md-sys-color-primary-container',
+      onPrimaryContainer: '--md-sys-color-on-primary-container',
+      secondary: '--md-sys-color-secondary',
+      onSecondary: '--md-sys-color-on-secondary',
+      secondaryContainer: '--md-sys-color-secondary-container',
+      onSecondaryContainer: '--md-sys-color-on-secondary-container',
+      tertiary: '--md-sys-color-tertiary',
+      onTertiary: '--md-sys-color-on-tertiary',
+      tertiaryContainer: '--md-sys-color-tertiary-container',
+      onTertiaryContainer: '--md-sys-color-on-tertiary-container',
+      surface: '--md-sys-color-surface',
+      surfaceDim: '--md-sys-color-surface-dim',
+      surfaceBright: '--md-sys-color-surface-bright',
+      surfaceContainerLowest: '--md-sys-color-surface-container-lowest',
+      surfaceContainerLow: '--md-sys-color-surface-container-low',
+      surfaceContainer: '--md-sys-color-surface-container',
+      surfaceContainerHigh: '--md-sys-color-surface-container-high',
+      surfaceContainerHighest: '--md-sys-color-surface-container-highest',
+      onSurface: '--md-sys-color-on-surface',
+      onSurfaceVariant: '--md-sys-color-on-surface-variant',
+      outline: '--md-sys-color-outline',
+      outlineVariant: '--md-sys-color-outline-variant',
+    };
+    // light → :root, dark → <style id="dynamic-dark-palette">
+    keys.forEach(k => document.documentElement.style.setProperty(vars[k], palette.light[k]));
+    let el = document.getElementById('dynamic-dark-palette');
+    if (!el) { el = document.createElement('style'); el.id = 'dynamic-dark-palette'; document.head.appendChild(el); }
+    el.textContent = '[data-theme="dark"] {\n' + keys.map(k => `${vars[k]}: ${palette.dark[k]};`).join('\n') + '\n}';
 
-    // 亮 → :root (覆盖默认)
-    mappings.forEach(([k, v]) => document.documentElement.style.setProperty(v, palette.light[k]));
-    // 暗 → 内联 <style data-dynamic-dark>
-    let styleEl = document.getElementById('dynamic-dark-palette');
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'dynamic-dark-palette';
-      document.head.appendChild(styleEl);
-    }
-    const rules = mappings.map(([k, v]) => `${v}: ${palette.dark[k]};`).join('\n');
-    styleEl.textContent = `[data-theme="dark"] {\n${rules}\n}`;
-
-    // 更新 theme-color meta
-    document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', palette.light.primary);
+    // theme-color meta
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.light.primary);
 
     dynamicSeed = seed;
     localStorage.setItem('m3-seed', seed);
   }
 
   function resetPalette() {
-    // 清除内联覆盖
     document.getElementById('dynamic-dark-palette')?.remove();
-    const rootStyle = document.documentElement.style;
-    const vars = [
-      '--md-sys-color-primary', '--md-sys-color-on-primary',
-      '--md-sys-color-primary-container', '--md-sys-color-on-primary-container',
-      '--md-sys-color-secondary', '--md-sys-color-on-secondary',
-      '--md-sys-color-secondary-container', '--md-sys-color-on-secondary-container',
-      '--md-sys-color-tertiary', '--md-sys-color-on-tertiary',
-      '--md-sys-color-tertiary-container', '--md-sys-color-on-tertiary-container',
-      '--md-sys-color-surface', '--md-sys-color-surface-dim',
-      '--md-sys-color-surface-bright', '--md-sys-color-surface-container-lowest',
-      '--md-sys-color-surface-container-low', '--md-sys-color-surface-container',
-      '--md-sys-color-surface-container-high', '--md-sys-color-surface-container-highest',
-      '--md-sys-color-on-surface', '--md-sys-color-on-surface-variant',
-      '--md-sys-color-outline', '--md-sys-color-outline-variant',
-    ];
-    vars.forEach(v => rootStyle.removeProperty(v));
+    const vars = Object.values({
+      primary: '--md-sys-color-primary',
+      onPrimary: '--md-sys-color-on-primary',
+      primaryContainer: '--md-sys-color-primary-container',
+      onPrimaryContainer: '--md-sys-color-on-primary-container',
+      secondary: '--md-sys-color-secondary',
+      onSecondary: '--md-sys-color-on-secondary',
+      secondaryContainer: '--md-sys-color-secondary-container',
+      onSecondaryContainer: '--md-sys-color-on-secondary-container',
+      tertiary: '--md-sys-color-tertiary',
+      onTertiary: '--md-sys-color-on-tertiary',
+      tertiaryContainer: '--md-sys-color-tertiary-container',
+      onTertiaryContainer: '--md-sys-color-on-tertiary-container',
+      surface: '--md-sys-color-surface',
+      surfaceDim: '--md-sys-color-surface-dim',
+      surfaceBright: '--md-sys-color-surface-bright',
+      surfaceContainerLowest: '--md-sys-color-surface-container-lowest',
+      surfaceContainerLow: '--md-sys-color-surface-container-low',
+      surfaceContainer: '--md-sys-color-surface-container',
+      surfaceContainerHigh: '--md-sys-color-surface-container-high',
+      surfaceContainerHighest: '--md-sys-color-surface-container-highest',
+      onSurface: '--md-sys-color-on-surface',
+      onSurfaceVariant: '--md-sys-color-on-surface-variant',
+      outline: '--md-sys-color-outline',
+      outlineVariant: '--md-sys-color-outline-variant',
+    });
+    vars.forEach(v => document.documentElement.style.removeProperty(v));
     dynamicSeed = null;
     localStorage.removeItem('m3-seed');
     document.getElementById('resetColorBtn').style.display = 'none';
@@ -347,16 +371,8 @@
   }
 
   // ============================================================
-  // 4. 图片取色 (Canvas 像素采样)
+  // 3. 图片取色
   // ============================================================
-
-  /**
-   * 从图片提取主色：
-   * - 缩到小尺寸 canvas
-   * - 过滤掉过亮/过暗像素
-   * - 对剩余像素做 K-means 简化（这里用简化桶）
-   * - 取像素最多的桶的平均色
-   */
   async function extractColorFromImage(file) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -366,7 +382,6 @@
         const scale = Math.min(1, max / Math.max(img.width, img.height));
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
-
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
@@ -374,7 +389,6 @@
         const { data } = ctx.getImageData(0, 0, w, h);
         URL.revokeObjectURL(url);
 
-        // 1. 过滤极亮极暗
         const samples = [];
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
@@ -382,49 +396,83 @@
           const L = (0.299*r + 0.587*g + 0.114*b) / 255;
           if (L < 0.1 || L > 0.9) continue;
           const hsl = rgbToHsl({r,g,b});
-          if (hsl.s < 0.1) continue;   // 排除灰
+          if (hsl.s < 0.1) continue;
           samples.push({ r, g, b });
         }
+        if (samples.length < 10) { reject(new Error('图片颜色太少，换一张试试')); return; }
 
-        if (samples.length < 10) {
-          reject(new Error('图片颜色太少，换一张试试'));
-          return;
-        }
-
-        // 2. 简化：按色相分 36 桶，桶内取平均
-        const buckets = new Map();   // hue-bucket -> {r,g,b,count}
+        // 按色相分 36 桶
+        const buckets = new Map();
         for (const p of samples) {
-          const h = rgbToHsl(p).h;
-          const key = Math.round(h / 10);   // 36 桶
+          const key = Math.round(rgbToHsl(p).h / 10);
           const cur = buckets.get(key);
-          if (cur) {
-            cur.r += p.r; cur.g += p.g; cur.b += p.b; cur.count++;
-          } else {
-            buckets.set(key, { r: p.r, g: p.g, b: p.b, count: 1 });
-          }
+          if (cur) { cur.r += p.r; cur.g += p.g; cur.b += p.b; cur.count++; }
+          else buckets.set(key, { r: p.r, g: p.g, b: p.b, count: 1 });
         }
         let best = null;
-        for (const v of buckets.values()) {
-          if (!best || v.count > best.count) best = v;
-        }
-        const avg = { r: best.r / best.count, g: best.g / best.count, b: best.b / best.count };
-        resolve(rgbToHex(avg));
+        for (const v of buckets.values()) if (!best || v.count > best.count) best = v;
+        resolve(rgbToHex({ r: best.r/best.count, g: best.g/best.count, b: best.b/best.count }));
       };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error('图片加载失败'));
-      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片加载失败')); };
       img.src = url;
     });
   }
 
   // ============================================================
-  // 5. GitHub 项目拉取
+  // 4. 调色盘弹窗 UI
+  // ============================================================
+  function openPaletteSheet() {
+    const sheet = document.getElementById('paletteSheet');
+    if (!sheet) return;
+    sheet.classList.add('open');
+  }
+  function closePaletteSheet() {
+    document.getElementById('paletteSheet')?.classList.remove('open');
+  }
+  function togglePaletteSheet() {
+    const s = document.getElementById('paletteSheet');
+    if (!s) return;
+    s.classList.toggle('open');
+  }
+
+  function bindPaletteSheet() {
+    // 预制颜色
+    document.querySelectorAll('.preset-color').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.color;
+        applyPalette(c);
+        document.getElementById('resetColorBtn').style.display = 'inline-flex';
+        closePaletteSheet();
+        showSnackbar(`已应用 ${c}`);
+      });
+    });
+
+    // HTML5 color picker
+    document.getElementById('htmlColorPicker')?.addEventListener('input', (e) => {
+      applyPalette(e.target.value);
+      document.getElementById('resetColorBtn').style.display = 'inline-flex';
+    });
+    document.getElementById('htmlColorPicker')?.addEventListener('change', (e) => {
+      closePaletteSheet();
+      showSnackbar(`自定义颜色 ${e.target.value}`);
+    });
+
+    // 图片取色
+    document.getElementById('sheetPickFromImage')?.addEventListener('click', () => {
+      document.getElementById('imageInput').click();
+    });
+
+    // 背景关闭
+    document.getElementById('paletteScrim')?.addEventListener('click', closePaletteSheet);
+    document.getElementById('paletteCloseBtn')?.addEventListener('click', closePaletteSheet);
+  }
+
+  // ============================================================
+  // 5. GitHub 项目（加 "未完成" 检测）
   // ============================================================
   async function loadProjects() {
     const grid = document.getElementById('projectsGrid');
-    const loading = grid.querySelector('.loading-state');
-
+    if (!grid) return;
     try {
       const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=30&sort=updated`);
       if (!res.ok) throw new Error(`GitHub API ${res.status}`);
@@ -442,20 +490,36 @@
         return;
       }
 
-      grid.innerHTML = visible.map(r => `
+      // 预取 release 信息（并行）
+      const releasePromises = visible.map(r =>
+        fetch(`https://api.github.com/repos/${GITHUB_USER}/${r.name}/releases/latest`)
+          .then(resp => resp.ok ? resp.json() : null)
+          .catch(() => null)
+      );
+      const releases = await Promise.all(releasePromises);
+
+      grid.innerHTML = visible.map((r, i) => {
+        const hasRelease = !!releases[i] && !releases[i].draft;
+        const isIncomplete = !r.description && !hasRelease;
+        const incompleteTag = isIncomplete
+          ? `<span class="tag tag--warning">未完成</span>`
+          : (isIncomplete ? '' : '');   // 只有没描述 AND 没 release 才算
+
+        return `
         <a href="${r.html_url}" target="_blank" class="project-card animate-in">
           <div class="project-card__name">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
             ${r.name}
           </div>
+          ${isIncomplete ? `<div class="project-card__incomplete">${incompleteTag}</div>` : ''}
           <div class="project-card__desc">${r.description || '暂无描述'}</div>
           <div class="project-card__meta">
             ${r.language ? `<span><span class="lang-dot" style="--lang-color: ${LANG_COLORS[r.language] || '#888'}"></span>${r.language}</span>` : ''}
             ${r.stargazers_count ? `<span>★ ${r.stargazers_count}</span>` : ''}
             ${r.forks_count ? `<span>⑂ ${r.forks_count}</span>` : ''}
           </div>
-        </a>
-      `).join('');
+        </a>`;
+      }).join('');
     } catch (e) {
       grid.innerHTML = `<div class="empty-state">
         <p>加载项目失败 😵</p>
@@ -464,7 +528,6 @@
     }
   }
 
-  // 语言 → 颜色（GitHub 常用）
   const LANG_COLORS = {
     JavaScript: '#F1E05A', TypeScript: '#3178C6', Python: '#3572A5',
     Java: '#B07219', 'C++': '#F34B7D', C: '#555555', 'C#': '#178600',
@@ -475,30 +538,20 @@
   };
 
   // ============================================================
-  // 6. 打字机效果
+  // 6. 打字机
   // ============================================================
   function startTypewriter() {
     const el = document.getElementById('typingText');
     if (!el) return;
     let phraseIdx = 0, charIdx = 0, deleting = false;
-
     function tick() {
       const phrase = TYPEWRITER_PHRASES[phraseIdx];
       if (!deleting) {
-        charIdx++;
-        el.textContent = phrase.slice(0, charIdx);
-        if (charIdx === phrase.length) {
-          deleting = true;
-          setTimeout(tick, 2000);
-          return;
-        }
+        charIdx++; el.textContent = phrase.slice(0, charIdx);
+        if (charIdx === phrase.length) { deleting = true; setTimeout(tick, 2000); return; }
       } else {
-        charIdx--;
-        el.textContent = phrase.slice(0, charIdx);
-        if (charIdx === 0) {
-          deleting = false;
-          phraseIdx = (phraseIdx + 1) % TYPEWRITER_PHRASES.length;
-        }
+        charIdx--; el.textContent = phrase.slice(0, charIdx);
+        if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % TYPEWRITER_PHRASES.length; }
       }
       setTimeout(tick, deleting ? 40 : 80);
     }
@@ -522,24 +575,64 @@
     const sb = document.getElementById('snackbar');
     if (!sb) return;
     clearTimeout(snackbarTimer);
-    sb.textContent = msg;
-    sb.classList.add('show');
+    sb.textContent = msg; sb.classList.add('show');
     snackbarTimer = setTimeout(() => sb.classList.remove('show'), ms);
   }
 
   // ============================================================
-  // 8. 事件绑定
+  // 8. 快捷链接下拉
+  // ============================================================
+  function bindQuickLinks() {
+    const menuBtn = document.getElementById('quickLinksBtn');
+    const menu = document.getElementById('quickLinksMenu');
+    if (!menuBtn || !menu) return;
+
+    const toggle = (open) => {
+      menu.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggle(!menu.classList.contains('open'));
+    });
+    // 点外面关闭
+    document.addEventListener('click', () => toggle(false));
+    menu.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  // ============================================================
+  // 9. 隐藏下载入口（通过密码/暗号）
+  //    主页上不显示下载按钮，但保留一个隐藏入口：
+  //    - 按 Ctrl+Shift+D 跳到 download.html
+  //    - 也可以直接改 URL（搜索引擎扫不到，因为 download.html 加了 robots noindex）
+  // ============================================================
+  function bindHiddenDownload() {
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+Shift+D 或 Cmd+Shift+D
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        window.location.href = 'download.html';
+      }
+    });
+  }
+
+  // ============================================================
+  // 10. 事件绑定
   // ============================================================
   function bindEvents() {
     // 主题切换
-    document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn?.addEventListener('click', (e) => { e.preventDefault(); cycleTheme(); });
+    themeBtn?.addEventListener('mousedown', themeTogglePressStart);
+    themeBtn?.addEventListener('mouseup', themeTogglePressEnd);
+    themeBtn?.addEventListener('mouseleave', themeTogglePressEnd);
+    themeBtn?.addEventListener('touchstart', themeTogglePressStart, { passive: true });
+    themeBtn?.addEventListener('touchend', themeTogglePressEnd);
 
-    // 颜色取色按钮
-    const pickBtn = document.getElementById('colorPickerBtn');
-    const fileInput = document.getElementById('imageInput');
-    pickBtn?.addEventListener('click', () => fileInput?.click());
+    // 调色盘
+    document.getElementById('colorPickerBtn')?.addEventListener('click', togglePaletteSheet);
 
-    fileInput?.addEventListener('change', async (e) => {
+    // 图片取色（从调色盘 sheet 里触发 file input）
+    document.getElementById('imageInput')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
@@ -547,18 +640,19 @@
         const seed = await extractColorFromImage(file);
         applyPalette(seed);
         document.getElementById('resetColorBtn').style.display = 'inline-flex';
+        closePaletteSheet();
         showSnackbar(`已应用主色 ${seed}`);
       } catch (err) {
         showSnackbar(err.message || '取色失败');
       } finally {
-        fileInput.value = '';
+        e.target.value = '';
       }
     });
 
     // 重置颜色
     document.getElementById('resetColorBtn')?.addEventListener('click', resetPalette);
 
-    // 重新加载项目
+    // 刷新项目
     document.getElementById('refreshProjects')?.addEventListener('click', () => {
       const grid = document.getElementById('projectsGrid');
       if (grid) grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>加载中...</p></div>`;
@@ -566,26 +660,41 @@
       showSnackbar('已刷新项目');
     });
 
+    // 快捷链接
+    bindQuickLinks();
+    bindPaletteSheet();
+    bindHiddenDownload();
+
     // 页脚年份
     const y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
+
+    // 邮箱占位符替换（如果 index 里有 example@email.com）
+    document.querySelectorAll('[data-replace-email]').forEach(el => {
+      el.textContent = CONTACT_EMAIL;
+      el.setAttribute('href', 'mailto:' + CONTACT_EMAIL);
+    });
+    document.querySelectorAll('[data-contact-email]').forEach(el => {
+      el.setAttribute('href', 'mailto:' + CONTACT_EMAIL);
+    });
   }
 
   // ============================================================
-  // 9. 启动
+  // 11. 启动
   // ============================================================
   function init() {
     initTheme();
     bindEvents();
 
-    // 恢复上次的动态色
+    // 恢复颜色 or 应用平台默认色
     const savedSeed = localStorage.getItem('m3-seed');
     if (savedSeed) {
       applyPalette(savedSeed);
       document.getElementById('resetColorBtn').style.display = 'inline-flex';
+    } else {
+      applyPalette(detectDefaultSeed());
     }
 
-    // 启动其他功能
     startTypewriter();
     initFab();
     loadProjects();

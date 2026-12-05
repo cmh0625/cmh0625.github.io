@@ -1,0 +1,8 @@
+# robots.txt — 允许索引主页，禁止下载页
+
+User-agent: *
+Allow: /
+Disallow: /download.html
+Disallow: /assets/
+
+Sitemap: https://cmh0625.github.io/sitemap.xml

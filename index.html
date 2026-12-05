@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#6750A4" />
-  <title>cmh0625 — 个人主页</title>
+  <meta name="theme-color" content="#0078D4" />
+  <meta name="robots" content="index, follow" />
   <meta name="description" content="cmh0625 的 GitHub 个人主页" />
+  <title>cmh0625 — 个人主页</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ============= 顶部应用栏 (Top App Bar) ============= -->
+  <!-- ============= 顶部应用栏 ============= -->
   <header class="top-app-bar">
     <div class="top-app-bar__leading">
-      <button class="icon-btn" id="colorPickerBtn" aria-label="从图片取色">
+      <button class="icon-btn" id="colorPickerBtn" aria-label="主题调色盘">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
       </button>
       <button class="icon-btn" id="resetColorBtn" aria-label="重置颜色" style="display:none;">
@@ -23,12 +24,67 @@
     </div>
     <div class="top-app-bar__title">cmh0625</div>
     <div class="top-app-bar__trailing">
-      <button class="icon-btn" id="themeToggle" aria-label="切换主题">
+      <!-- 快捷链接按钮 -->
+      <button class="icon-btn" id="quickLinksBtn" aria-label="快捷链接" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </button>
+      <!-- 主题切换 -->
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题（长按进入自动模式）">
+        <!-- auto 模式用太阳+月亮组合图标 -->
+        <svg class="icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </header>
+
+  <!-- 快捷链接下拉菜单 -->
+  <div class="quick-links-menu" id="quickLinksMenu" role="menu" aria-label="快捷链接">
+    <a href="https://zh.minecraft.wiki" target="_blank" rel="noopener" class="quick-link-item">
+      <span class="quick-link-ico" style="background:#5C4FFF;color:#fff;">📖</span>
+      <span class="quick-link-text">
+        <strong>Minecraft Wiki</strong>
+        <span class="quick-link-sub">zh.minecraft.wiki</span>
+      </span>
+    </a>
+    <a href="https://yuanbao.tencent.com" target="_blank" rel="noopener" class="quick-link-item">
+      <span class="quick-link-ico" style="background:#00A2FF;color:#fff;">🪙</span>
+      <span class="quick-link-text">
+        <strong>腾讯元宝</strong>
+        <span class="quick-link-sub">yuanbao.tencent.com</span>
+      </span>
+    </a>
+    <a href="https://cn.bing.com" target="_blank" rel="noopener" class="quick-link-item">
+      <span class="quick-link-ico" style="background:#008373;color:#fff;">🔍</span>
+      <span class="quick-link-text">
+        <strong>Bing 搜索</strong>
+        <span class="quick-link-sub">cn.bing.com</span>
+      </span>
+    </a>
+    <a href="https://bbk.endyun.ltd" target="_blank" rel="noopener" class="quick-link-item">
+      <span class="quick-link-ico" style="background:#FF6A00;color:#fff;">🎮</span>
+      <span class="quick-link-text">
+        <strong>BBK 云启</strong>
+        <span class="quick-link-sub">bbk.endyun.ltd</span>
+      </span>
+    </a>
+    <a href="https://www.bilibili.com" target="_blank" rel="noopener" class="quick-link-item">
+      <span class="quick-link-ico" style="background:#FB7299;color:#fff;">📺</span>
+      <span class="quick-link-text">
+        <strong>Bilibili</strong>
+        <span class="quick-link-sub">bilibili.com</span>
+      </span>
+    </a>
+    <div class="quick-links-divider"></div>
+    <!-- 显示更多占位 -->
+    <button class="quick-link-item quick-link-item--more" type="button">
+      <span class="quick-link-ico" style="background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface-variant);">⋯</span>
+      <span class="quick-link-text">
+        <strong>更多链接…</strong>
+        <span class="quick-link-sub">占位，待补充</span>
+      </span>
+    </button>
+  </div>
 
   <!-- ============ 隐藏的文件上传 ============ -->
   <input type="file" id="imageInput" accept="image/*" hidden />
@@ -40,7 +96,9 @@
       <div class="avatar-wrapper">
         <div class="avatar-ring"></div>
         <div class="avatar">
-          <span class="avatar-text">C</span>
+          <!-- 头像图片（图2），如果路径不存在就 fallback 到首字母 -->
+          <img src="assets/avatar.png" alt="cmh0625 头像" class="avatar-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+          <span class="avatar-text" style="display:none;">C</span>
         </div>
       </div>
       <h1 class="hero-title">你好，我是 <span class="highlight">cmh0625</span></h1>
@@ -53,26 +111,26 @@
         <button class="chip">开源爱好者</button>
       </div>
       <div class="hero-actions">
-        <a href="https://github.com/cmh0625" target="_blank" class="btn btn--filled">
+        <a href="https://github.com/cmh0625" target="_blank" rel="noopener" class="btn btn--filled">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           GitHub
         </a>
-        <a href="mailto:example@email.com" class="btn btn--outlined">联系我</a>
+        <a data-contact-email class="btn btn--outlined">联系我</a>
       </div>
     </section>
 
-    <!-- ============= 卡片：关于我 ============= -->
+    <!-- ============= 关于我 ============= -->
     <section class="card card--elevated">
       <div class="card__header">
         <h2 class="card__title">关于我</h2>
       </div>
       <div class="card__content">
         <p>👋 欢迎来到我的主页。这里是我的个人空间，记录我学习和创造的点点滴滴。</p>
-        <p class="text-muted">你可以点击左上角的 🎨 按钮，从任意图片提取主色，让整个页面主题瞬间适配你的心情。</p>
+        <p class="text-muted">点左上角的 🎨 可以换主题颜色；快捷键 Ctrl/⌘+Shift+D 打开隐藏下载页。</p>
       </div>
     </section>
 
-    <!-- ============= 卡片：我的项目 ============= -->
+    <!-- ============= 精选项目 ============= -->
     <section class="section-title">
       <h2>精选项目</h2>
       <button class="text-btn" id="refreshProjects">
@@ -82,30 +140,22 @@
     </section>
 
     <div class="projects-grid" id="projectsGrid">
-      <!-- JS 会填充 -->
       <div class="loading-state">
         <div class="spinner"></div>
         <p>加载项目中...</p>
       </div>
     </div>
 
-    <!-- ============= 技能 / 标签 ============= -->
+    <!-- ============= 技能 & 兴趣 ============= -->
     <section class="card">
       <div class="card__header">
         <h2 class="card__title">技能 & 兴趣</h2>
       </div>
       <div class="card__content">
         <div class="chips-wrap">
-          <button class="chip chip--tonal">JavaScript</button>
-          <button class="chip chip--tonal">TypeScript</button>
+          <button class="chip chip--tonal">Scratch</button>
           <button class="chip chip--tonal">Python</button>
-          <button class="chip chip--tonal">Java</button>
-          <button class="chip chip--tonal">React</button>
-          <button class="chip chip--tonal">Node.js</button>
-          <button class="chip chip--tonal">Docker</button>
-          <button class="chip chip--tonal">Git</button>
-          <button class="chip chip--tonal">Linux</button>
-          <button class="chip chip--tonal">UI/UX</button>
+          <button class="chip chip--tonal">C++</button>
         </div>
       </div>
     </section>
@@ -118,14 +168,69 @@
 
   </main>
 
-  <!-- ============= 浮动操作按钮 FAB ============= -->
+  <!-- ============= 调色盘 Bottom Sheet ============= -->
+  <div class="palette-sheet" id="paletteSheet" role="dialog" aria-label="主题调色盘" aria-hidden="true">
+    <div class="palette-scrim" id="paletteScrim"></div>
+    <div class="palette-panel">
+      <div class="palette-handle"></div>
+      <div class="palette-header">
+        <h3 class="palette-title">设置主题颜色</h3>
+        <button class="icon-btn" id="paletteCloseBtn" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 预制颜色 -->
+      <div class="palette-row">
+        <div class="palette-grid">
+          <!-- 两行 9 列，颜色由 JS 注入 -->
+        </div>
+      </div>
+
+      <!-- 自定义颜色 -->
+      <div class="palette-row palette-row--custom">
+        <label class="palette-custom-trigger">
+          <input type="color" id="htmlColorPicker" value="#0078D4" />
+          <span class="palette-custom-preview" id="customPreview">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </span>
+          <span class="palette-custom-label">自定义颜色</span>
+        </label>
+      </div>
+
+      <!-- 从图片取色 -->
+      <div class="palette-row">
+        <button class="palette-image-btn" id="sheetPickFromImage" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          从图片取色
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= FAB ============= -->
   <button class="fab" id="fabScrollTop" aria-label="回到顶部">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
-  <!-- ============= 底部提示 Snackbar ============= -->
+  <!-- ============= Snackbar ============= -->
   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
+  <script>
+    // 在 DOMContentLoaded 之前注入预制颜色按钮（避免 JS 里写死）
+    (function injectPresets() {
+      const colors = [
+        '#E53935','#EC407A','#F06292','#4FC3F7','#EF9A9A','#FFB74D','#BCAAA4','#81C784','#81D4FA',
+        '#7E57C2','#5C6BC0','#2E7D32','#6D4C41','#8D6E63','#00796B','#C62828','#3949AB','#546E7A',
+      ];
+      const grid = document.querySelector('.palette-grid');
+      if (grid) {
+        grid.innerHTML = colors.map(c =>
+          `<button type="button" class="preset-color" data-color="${c}" aria-label="选择 ${c}" style="--pc:${c};background:${c};"></button>`
+        ).join('');
+      }
+    })();
+  </script>
   <script src="script.js"></script>
 </body>
 </html>

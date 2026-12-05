@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 防止被搜索引擎索引 -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, notranslate, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="googlebot-news" content="nosnippet" />
+  <meta name="googlebot-image" content="noindex" />
+  <meta name="theme-color" content="#0078D4" />
+  <title>隐藏下载页</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .download-wrap { max-width: 560px; width: 100%; }
+    .download-hint { font-size: .8rem; color: var(--md-sys-color-on-surface-variant); text-align: center; margin-bottom: 20px; }
+    .download-card { margin-bottom: 16px; }
+    .download-file { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--md-shape-md); background-color: var(--md-sys-color-surface-container); margin-bottom: 12px; }
+    .download-file__ico { width: 48px; height: 48px; border-radius: var(--md-shape-md); background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .download-file__info { flex: 1; min-width: 0; }
+    .download-file__name { font-weight: 500; font-size: .95rem; }
+    .download-file__meta { font-size: .75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
+    .download-file a.btn { flex-shrink: 0; }
+    .back-link { text-align: center; margin-top: 24px; }
+    /* 首页不显示下载按钮，这里是唯一入口（除了 Ctrl+Shift+D） */
+  </style>
+</head>
+<body>
+  <main class="download-wrap">
+    <p class="download-hint">🔒 此页面仅对知道地址的人可见</p>
+
+    <section class="card card--elevated">
+      <div class="card__header"><h2 class="card__title">下载区</h2></div>
+      <div class="card__content">
+        <!-- ========== 在这里放你的实际下载链接 ========== -->
+        <!-- 使用 GitHub Release / 附件直链 / 网盘分享链接 都可以 -->
+        <!-- 下载按钮的 href 换成真实地址即可 -->
+
+        <div class="download-file">
+          <span class="download-file__ico">📦</span>
+          <div class="download-file__info">
+            <div class="download-file__name">PCL 启动器（备份压缩包）</div>
+            <div class="download-file__meta">Windows · ZIP · 仅供熟人下载</div>
+          </div>
+          <a href="#" class="btn btn--filled" onclick="alert('请把实际下载链接填到 download.html 里这个按钮的 href');return false;">下载</a>
+        </div>
+
+        <div class="download-file">
+          <span class="download-file__ico">🗜️</span>
+          <div class="download-file__info">
+            <div class="download-file__name">其他文件</div>
+            <div class="download-file__meta">占位项</div>
+          </div>
+          <a href="#" class="btn btn--outlined" onclick="alert('把你要放的文件链接填到这里');return false;">下载</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="back-link">
+      <a href="./" class="text-btn">← 返回主页</a>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
