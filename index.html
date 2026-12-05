@@ -24,67 +24,13 @@
     </div>
     <div class="top-app-bar__title">cmh0625</div>
     <div class="top-app-bar__trailing">
-      <!-- 快捷链接按钮 -->
-      <button class="icon-btn" id="quickLinksBtn" aria-label="快捷链接" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-      </button>
       <!-- 主题切换 -->
       <button class="icon-btn" id="themeToggle" aria-label="切换主题（长按进入自动模式）">
-        <!-- auto 模式用太阳+月亮组合图标 -->
-        <svg class="icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </header>
-
-  <!-- 快捷链接下拉菜单 -->
-  <div class="quick-links-menu" id="quickLinksMenu" role="menu" aria-label="快捷链接">
-    <a href="https://zh.minecraft.wiki" target="_blank" rel="noopener" class="quick-link-item">
-      <span class="quick-link-ico" style="background:#5C4FFF;color:#fff;">📖</span>
-      <span class="quick-link-text">
-        <strong>Minecraft Wiki</strong>
-        <span class="quick-link-sub">zh.minecraft.wiki</span>
-      </span>
-    </a>
-    <a href="https://yuanbao.tencent.com" target="_blank" rel="noopener" class="quick-link-item">
-      <span class="quick-link-ico" style="background:#00A2FF;color:#fff;">🪙</span>
-      <span class="quick-link-text">
-        <strong>腾讯元宝</strong>
-        <span class="quick-link-sub">yuanbao.tencent.com</span>
-      </span>
-    </a>
-    <a href="https://cn.bing.com" target="_blank" rel="noopener" class="quick-link-item">
-      <span class="quick-link-ico" style="background:#008373;color:#fff;">🔍</span>
-      <span class="quick-link-text">
-        <strong>Bing 搜索</strong>
-        <span class="quick-link-sub">cn.bing.com</span>
-      </span>
-    </a>
-    <a href="https://bbk.endyun.ltd" target="_blank" rel="noopener" class="quick-link-item">
-      <span class="quick-link-ico" style="background:#FF6A00;color:#fff;">🎮</span>
-      <span class="quick-link-text">
-        <strong>BBK 云启</strong>
-        <span class="quick-link-sub">bbk.endyun.ltd</span>
-      </span>
-    </a>
-    <a href="https://www.bilibili.com" target="_blank" rel="noopener" class="quick-link-item">
-      <span class="quick-link-ico" style="background:#FB7299;color:#fff;">📺</span>
-      <span class="quick-link-text">
-        <strong>Bilibili</strong>
-        <span class="quick-link-sub">bilibili.com</span>
-      </span>
-    </a>
-    <div class="quick-links-divider"></div>
-    <!-- 显示更多占位 -->
-    <button class="quick-link-item quick-link-item--more" type="button">
-      <span class="quick-link-ico" style="background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface-variant);">⋯</span>
-      <span class="quick-link-text">
-        <strong>更多链接…</strong>
-        <span class="quick-link-sub">占位，待补充</span>
-      </span>
-    </button>
-  </div>
 
   <!-- ============ 隐藏的文件上传 ============ -->
   <input type="file" id="imageInput" accept="image/*" hidden />
@@ -126,8 +72,56 @@
       </div>
       <div class="card__content">
         <p>👋 欢迎来到我的主页。这里是我的个人空间，记录我学习和创造的点点滴滴。</p>
-        <p class="text-muted">点左上角的 🎨 可以换主题颜色；快捷键 Ctrl/⌘+Shift+D 打开隐藏下载页。</p>
+        <p class="text-muted">点左上角的 🎨 可以换主题颜色，右下角的月亮图标切换亮暗模式。</p>
       </div>
+    </section>
+
+    <!-- 快捷链接 -->
+    <section class="section-title">
+      <h2>常用链接</h2>
+    </section>
+
+    <section class="links-grid">
+      <a href="https://zh.minecraft.wiki" target="_blank" rel="noopener" class="link-card">
+        <img class="link-card__icon" src="https://www.google.com/s2/favicons?domain=zh.minecraft.wiki&sz=64" alt="" />
+        <div class="link-card__content">
+          <div class="link-card__name">Minecraft Wiki</div>
+          <div class="link-card__desc">Minecraft 中文百科</div>
+        </div>
+        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+      <a href="https://yuanbao.tencent.com" target="_blank" rel="noopener" class="link-card">
+        <img class="link-card__icon" src="https://www.google.com/s2/favicons?domain=yuanbao.tencent.com&sz=64" alt="" />
+        <div class="link-card__content">
+          <div class="link-card__name">腾讯元宝</div>
+          <div class="link-card__desc">腾讯 AI 助手</div>
+        </div>
+        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+      <a href="https://cn.bing.com" target="_blank" rel="noopener" class="link-card">
+        <img class="link-card__icon" src="https://www.google.com/s2/favicons?domain=cn.bing.com&sz=64" alt="" />
+        <div class="link-card__content">
+          <div class="link-card__name">Bing 搜索</div>
+          <div class="link-card__desc">微软搜索引擎</div>
+        </div>
+        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+      <a href="https://bbk.endyun.ltd" target="_blank" rel="noopener" class="link-card">
+        <img class="link-card__icon" src="https://www.google.com/s2/favicons?domain=bbk.endyun.ltd&sz=64" alt="" />
+        <div class="link-card__content">
+          <div class="link-card__name">BBK 云启</div>
+          <div class="link-card__desc">好友服务器入口</div>
+        </div>
+        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+      <a href="https://www.bilibili.com" target="_blank" rel="noopener" class="link-card">
+        <img class="link-card__icon" src="https://www.google.com/s2/favicons?domain=bilibili.com&sz=64" alt="" />
+        <div class="link-card__content">
+          <div class="link-card__name">Bilibili</div>
+          <div class="link-card__desc">国内最大弹幕视频站</div>
+        </div>
+        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
     </section>
 
     <!-- ============= 精选项目 ============= -->

@@ -65,8 +65,10 @@
     let isDark;
     if (themeMode === 'auto') {
       isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-auto', 'true');
     } else {
       isDark = themeMode === 'dark';
+      document.documentElement.removeAttribute('data-auto');
     }
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     updateThemeButtonUI();
@@ -580,28 +582,7 @@
   }
 
   // ============================================================
-  // 8. 快捷链接下拉
-  // ============================================================
-  function bindQuickLinks() {
-    const menuBtn = document.getElementById('quickLinksBtn');
-    const menu = document.getElementById('quickLinksMenu');
-    if (!menuBtn || !menu) return;
-
-    const toggle = (open) => {
-      menu.classList.toggle('open', open);
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
-    menuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggle(!menu.classList.contains('open'));
-    });
-    // 点外面关闭
-    document.addEventListener('click', () => toggle(false));
-    menu.addEventListener('click', (e) => e.stopPropagation());
-  }
-
-  // ============================================================
-  // 9. 隐藏下载入口（通过密码/暗号）
+  // 8. 隐藏下载入口（通过密码/暗号）
   //    主页上不显示下载按钮，但保留一个隐藏入口：
   //    - 按 Ctrl+Shift+D 跳到 download.html
   //    - 也可以直接改 URL（搜索引擎扫不到，因为 download.html 加了 robots noindex）
@@ -660,8 +641,6 @@
       showSnackbar('已刷新项目');
     });
 
-    // 快捷链接
-    bindQuickLinks();
     bindPaletteSheet();
     bindHiddenDownload();
 

@@ -123,14 +123,10 @@ img { max-width: 100%; display: block; }
   position: relative; overflow: hidden;
 }
 .icon-btn svg { width: 24px; height: 24px; }
-.icon-sun, .icon-moon, .icon-auto { display: none; }
-
-/* 主题按钮图标显示规则 */
-:root .icon-auto { display: block; }
-:root .icon-sun { display: none; }
-:root .icon-moon { display: none; }
-/* 当主题被锁定到 light/dark 时（非 auto），脚本会在 <html> 上加 data-mode
-   这里 CSS 可以跟随简单调整；脚本会更新按钮样式，所以默认 auto 图标一直显示即可 */
+/* 主题按钮图标：根据 data-theme 显示 */
+.icon-sun, .icon-moon { display: none; }
+[data-theme="light"] .icon-sun { display: block; }
+[data-theme="dark"]  .icon-moon { display: block; }
 
 .icon-btn:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
 .icon-btn:active { transform: scale(.92); }
@@ -154,7 +150,7 @@ img { max-width: 100%; display: block; }
 /* 头像 */
 .avatar-wrapper { position: relative; width: 120px; height: 120px; }
 .avatar-ring {
-  position: absolute; inset: -4px; border-radius: 50%;
+  position: absolute; inset: -6px; border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     var(--md-sys-color-primary),
@@ -162,16 +158,23 @@ img { max-width: 100%; display: block; }
     var(--md-sys-color-secondary),
     var(--md-sys-color-primary)
   );
-  animation: spin 8s linear infinite; opacity: .7; filter: blur(.5px);
+  animation: spin 8s linear infinite; opacity: .8; z-index: 3;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .avatar {
-  position: relative; width: 100%; height: 100%; border-radius: 50%;
+  position: absolute; inset: 0; z-index: 1;
+  border-radius: 50%;
   background-color: var(--md-sys-color-primary-container);
   display: flex; align-items: center; justify-content: center;
-  border: 4px solid var(--md-sys-color-surface);
   overflow: hidden;
+}
+/* 头像外层白边——叠在图片上方，制造"镶边"感 */
+.avatar::after {
+  content: ''; position: absolute; inset: 4px;
+  border-radius: 50%;
+  border: 4px solid var(--md-sys-color-surface);
+  pointer-events: none; z-index: 2;
 }
 .avatar-img {
   width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
@@ -322,50 +325,56 @@ img { max-width: 100%; display: block; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ============================================================
-   快捷链接下拉菜单
+   快捷链接卡片网格
    ============================================================ */
-.quick-links-menu {
-  position: fixed;
-  top: 60px; right: 16px;
-  min-width: 280px; max-width: calc(100vw - 32px);
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+@media (min-width: 600px) { .links-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .links-grid { grid-template-columns: repeat(5, 1fr); } }
+
+.link-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
   background-color: var(--md-sys-color-surface-container);
-  border-radius: var(--md-shape-lg);
-  box-shadow: var(--md-elevation-3);
-  padding: 8px;
-  z-index: 150;
-  opacity: 0; pointer-events: none;
-  transform: translateY(-8px) scale(.97);
-  transform-origin: top right;
-  transition: opacity .2s var(--md-motion-standard), transform .25s var(--md-motion-emphasized);
-  display: flex; flex-direction: column; gap: 2px;
+  border-radius: var(--md-shape-md);
+  transition: transform .2s var(--md-motion-standard), box-shadow .2s, background-color .2s;
+  text-align: left;
 }
-.quick-links-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
-
-.quick-link-item {
-  display: flex; align-items: center; gap: 14px;
-  padding: 10px 12px; border-radius: var(--md-shape-md);
+.link-card:hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-color-surface-container));
+  box-shadow: var(--md-elevation-1);
+}
+.link-card:active { transform: scale(.98); }
+.link-card__icon {
+  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+  background-color: var(--md-sys-color-surface-container-highest);
+  object-fit: contain;
+  padding: 4px;
+}
+.link-card__content { flex: 1; min-width: 0; }
+.link-card__name {
+  font-size: .875rem; font-weight: 500;
   color: var(--md-sys-color-on-surface);
-  cursor: pointer; text-align: left;
-  transition: background-color .15s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.quick-link-item:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
-.quick-link-item:active { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent); }
-
-.quick-link-ico {
-  width: 36px; height: 36px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 18px; flex-shrink: 0;
+.link-card__desc {
+  font-size: .7rem;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px;
 }
-.quick-link-text { display: flex; flex-direction: column; min-width: 0; }
-.quick-link-text strong { font-size: .875rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quick-link-sub { font-size: .7rem; color: var(--md-sys-color-on-surface-variant); }
-.quick-link-item--more { opacity: .7; }
-.quick-link-item--more .quick-link-sub { font-style: italic; }
-
-.quick-links-divider {
-  height: 1px; background-color: var(--md-sys-color-outline-variant);
-  margin: 4px 12px;
+.link-card__arrow {
+  width: 18px; height: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+  flex-shrink: 0;
+  transition: transform .2s;
 }
+.link-card:hover .link-card__arrow { transform: translateX(3px); color: var(--md-sys-color-primary); }
 
 /* ============================================================
    调色盘 Bottom Sheet
@@ -470,8 +479,16 @@ img { max-width: 100%; display: block; }
    ============================================================ */
 @media (min-width: 600px) {
   .projects-grid { grid-template-columns: repeat(2, 1fr); }
-  .palette-panel { margin: 0 auto; max-width: 560px; border-radius: var(--md-shape-xl); top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); }
-  .palette-sheet.open .palette-panel { transform: translate(-50%, -50%); }
+  .palette-panel {
+    max-width: 560px;
+    border-radius: var(--md-shape-xl);
+    top: 50%; left: 50%;
+    right: auto; bottom: auto;
+    transform: translate(-50%, 150%);
+  }
+  .palette-sheet.open .palette-panel {
+    transform: translate(-50%, -50%);
+  }
 }
 @media (min-width: 900px) {
   .container { max-width: 880px; }
