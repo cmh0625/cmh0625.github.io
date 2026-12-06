@@ -71,6 +71,7 @@
       document.documentElement.removeAttribute('data-auto');
     }
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-mode', themeMode);
     updateThemeButtonUI();
   }
 
@@ -325,11 +326,16 @@
       outlineVariant: '--md-sys-color-outline-variant',
     };
     // light → :root, dark → <style id="dynamic-dark-palette">
-    keys.forEach(k => document.documentElement.style.setProperty(vars[k], palette.light[k]));
-    let el = document.getElementById('dynamic-dark-palette');
-    if (!el) { el = document.createElement('style'); el.id = 'dynamic-dark-palette'; document.head.appendChild(el); }
-    el.textContent = '[data-theme="dark"] {\n' + keys.map(k => `${vars[k]}: ${palette.dark[k]};`).join('\n') + '\n}';
+    // light -> <style id="dynamic-light-palette"> :root { }
+    // dark  -> <style id="dynamic-dark-palette"> [data-theme="dark"] { }
+    // not using setProperty - inline style has higher priority than CSS selectors
+    let lightEl = document.getElementById('dynamic-light-palette');
+    if (!lightEl) { lightEl = document.createElement('style'); lightEl.id = 'dynamic-light-palette'; document.head.appendChild(lightEl); }
+    lightEl.textContent = ':root {\n' + keys.map(k => vars[k] + ': ' + palette.light[k] + ';').join('\n') + '\n}';
 
+    let darkEl = document.getElementById('dynamic-dark-palette');
+    if (!darkEl) { darkEl = document.createElement('style'); darkEl.id = 'dynamic-dark-palette'; document.head.appendChild(darkEl); }
+    darkEl.textContent = '[data-theme="dark"] {\n' + keys.map(k => vars[k] + ': ' + palette.dark[k] + ';').join('\n') + '\n}';
     // theme-color meta
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.light.primary);
 
@@ -339,6 +345,7 @@
 
   function resetPalette() {
     document.getElementById('dynamic-dark-palette')?.remove();
+    document.getElementById('dynamic-light-palette')?.remove();
     const vars = Object.values({
       primary: '--md-sys-color-primary',
       onPrimary: '--md-sys-color-on-primary',
@@ -369,6 +376,9 @@
     dynamicSeed = null;
     localStorage.removeItem('m3-seed');
     document.getElementById('resetColorBtn').style.display = 'none';
+    // 立刻应用平台默认色，不需要等刷新
+    applyPalette(detectDefaultSeed());
+    document.getElementById('resetColorBtn').style.display = 'none';  // applyPalette 内部会显示它，这里再 hide 一次
     showSnackbar('已恢复默认配色');
   }
 
@@ -472,11 +482,59 @@
   // ============================================================
   // 5. GitHub 项目（加 "未完成" 检测）
   // ============================================================
-  async function loadProjects() {
+
+  // 渲染项目卡片（可以被缓存数据和实时数据复用）
+  // NOTE: renderProjectCards 保留供以后恢复 GitHub 项目时使用
+  function renderProjectCards(repos, releases, grid) {
+    if (!repos || repos.length === 0) return;
+    grid.innerHTML = repos.map((r, i) => {
+      const hasRelease = !!releases[i] && !releases[i].draft;
+      const isIncomplete = !r.description && !hasRelease;
+      const incompleteTag = isIncomplete
+        ? `<span class="tag tag--warning">未完成</span>`
+        : '';
+      return `
+      <a href="${r.html_url}" target="_blank" class="project-card animate-in">
+        <div class="project-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          ${r.name}
+        </div>
+        ${isIncomplete ? `<div class="project-card__incomplete">${incompleteTag}</div>` : ''}
+        <div class="project-card__desc">${r.description || '暂无描述'}</div>
+        <div class="project-card__meta">
+          ${r.language ? `<span><span class="lang-dot" style="--lang-color: ${LANG_COLORS[r.language] || '#888'}"></span>${r.language}</span>` : ''}
+          ${r.stargazers_count ? `<span>★ ${r.stargazers_count}</span>` : ''}
+          ${r.forks_count ? `<span>⑂ ${r.forks_count}</span>` : ''}
+        </div>
+      </a>`;
+    }).join('');
+  }
+
+  async function loadProjects() { return; /* DISABLED until user has projects */
     const grid = document.getElementById('projectsGrid');
     if (!grid) return;
+
+    // GitHub token support: 可以在 localStorage 里存 github-token 来提高 rate limit
+    const token = localStorage.getItem('github-token');
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    // 本地缓存 5 分钟，避免频繁触发 rate limit
+    const cacheKey = 'gh-projects-cache';
+    const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const { ts, repos, releases } = JSON.parse(cached);
+        if (Date.now() - ts < CACHE_TTL && repos && releases) {
+          renderProjectCards(repos, releases, grid);
+          return;
+        }
+      } catch(e) { /* ignore */ }
+    }
+    if (!grid) return;
     try {
-      const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=30&sort=updated`);
+      const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=30&sort=updated`, { headers });
       if (!res.ok) throw new Error(`GitHub API ${res.status}`);
       const repos = await res.json();
 
@@ -494,11 +552,21 @@
 
       // 预取 release 信息（并行）
       const releasePromises = visible.map(r =>
-        fetch(`https://api.github.com/repos/${GITHUB_USER}/${r.name}/releases/latest`)
+        fetch(`https://api.github.com/repos/${GITHUB_USER}/${r.name}/releases/latest`, { headers })
           .then(resp => resp.ok ? resp.json() : null)
           .catch(() => null)
       );
       const releases = await Promise.all(releasePromises);
+
+      // 写入缓存
+      localStorage.setItem(cacheKey, JSON.stringify({
+        ts: Date.now(),
+        repos: visible,
+        releases: releases,
+      }));
+
+      renderProjectCards(visible, releases, grid);
+      return;
 
       grid.innerHTML = visible.map((r, i) => {
         const hasRelease = !!releases[i] && !releases[i].draft;
@@ -582,15 +650,16 @@
   }
 
   // ============================================================
-  // 8. 隐藏下载入口（通过密码/暗号）
+  // 8. 隐藏下载入口
   //    主页上不显示下载按钮，但保留一个隐藏入口：
-  //    - 按 Ctrl+Shift+D 跳到 download.html
+  //    - 按 Ctrl+Shift+G 跳到 download.html
   //    - 也可以直接改 URL（搜索引擎扫不到，因为 download.html 加了 robots noindex）
   // ============================================================
   function bindHiddenDownload() {
     document.addEventListener('keydown', (e) => {
-      // Ctrl+Shift+D 或 Cmd+Shift+D
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+      // Ctrl+Shift+G 或 Cmd+Shift+G
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+        e.preventDefault();
         window.location.href = 'download.html';
       }
     });
@@ -633,13 +702,6 @@
     // 重置颜色
     document.getElementById('resetColorBtn')?.addEventListener('click', resetPalette);
 
-    // 刷新项目
-    document.getElementById('refreshProjects')?.addEventListener('click', () => {
-      const grid = document.getElementById('projectsGrid');
-      if (grid) grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>加载中...</p></div>`;
-      loadProjects();
-      showSnackbar('已刷新项目');
-    });
 
     bindPaletteSheet();
     bindHiddenDownload();
@@ -676,7 +738,6 @@
 
     startTypewriter();
     initFab();
-    loadProjects();
   }
 
   if (document.readyState === 'loading') {

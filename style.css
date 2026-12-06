@@ -123,10 +123,12 @@ img { max-width: 100%; display: block; }
   position: relative; overflow: hidden;
 }
 .icon-btn svg { width: 24px; height: 24px; }
-/* 主题按钮图标：根据 data-theme 显示 */
-.icon-sun, .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: block; }
-[data-theme="dark"]  .icon-moon { display: block; }
+/* 主题按钮图标：根据 themeMode 显示 */
+.icon-auto, .icon-sun, .icon-moon { display: none; }
+/* JS 会给 html 加 data-theme-mode="auto|light|dark" */
+[data-theme-mode="auto"]  .icon-auto { display: block; }
+[data-theme-mode="light"] .icon-sun  { display: block; }
+[data-theme-mode="dark"]  .icon-moon { display: block; }
 
 .icon-btn:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
 .icon-btn:active { transform: scale(.92); }
@@ -135,8 +137,11 @@ img { max-width: 100%; display: block; }
    容器
    ============================================================ */
 .container {
-  max-width: 720px; margin: 0 auto;
-  padding: 24px 20px 140px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px clamp(12px, 4vw, 40px) 140px;
+  box-sizing: border-box;
 }
 
 /* ============================================================
@@ -148,9 +153,9 @@ img { max-width: 100%; display: block; }
 }
 
 /* 头像 */
-.avatar-wrapper { position: relative; width: 120px; height: 120px; }
+.avatar-wrapper { position: relative; width: 132px; height: 132px; }
 .avatar-ring {
-  position: absolute; inset: -6px; border-radius: 50%;
+  position: absolute; inset: 0; border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     var(--md-sys-color-primary),
@@ -158,23 +163,20 @@ img { max-width: 100%; display: block; }
     var(--md-sys-color-secondary),
     var(--md-sys-color-primary)
   );
-  animation: spin 8s linear infinite; opacity: .8; z-index: 3;
+  /* 用 mask 把 conic-gradient 遮成一圈圆环，只环绕图片周围 */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+  animation: spin 8s linear infinite; opacity: .9;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .avatar {
-  position: absolute; inset: 0; z-index: 1;
+  position: absolute; inset: 8px;
   border-radius: 50%;
   background-color: var(--md-sys-color-primary-container);
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
-}
-/* 头像外层白边——叠在图片上方，制造"镶边"感 */
-.avatar::after {
-  content: ''; position: absolute; inset: 4px;
-  border-radius: 50%;
-  border: 4px solid var(--md-sys-color-surface);
-  pointer-events: none; z-index: 2;
+  border: 3px solid var(--md-sys-color-surface);
 }
 .avatar-img {
   width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
@@ -329,12 +331,10 @@ img { max-width: 100%; display: block; }
    ============================================================ */
 .links-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
   margin-bottom: 28px;
 }
-@media (min-width: 600px) { .links-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 900px) { .links-grid { grid-template-columns: repeat(5, 1fr); } }
 
 .link-card {
   display: flex; align-items: center; gap: 10px;
@@ -343,6 +343,8 @@ img { max-width: 100%; display: block; }
   border-radius: var(--md-shape-md);
   transition: transform .2s var(--md-motion-standard), box-shadow .2s, background-color .2s;
   text-align: left;
+  min-width: 0;
+  overflow: hidden;
 }
 .link-card:hover {
   transform: translateY(-1px);
@@ -355,6 +357,7 @@ img { max-width: 100%; display: block; }
   background-color: var(--md-sys-color-surface-container-highest);
   object-fit: contain;
   padding: 4px;
+  display: block;
 }
 .link-card__content { flex: 1; min-width: 0; }
 .link-card__name {
@@ -383,8 +386,16 @@ img { max-width: 100%; display: block; }
   position: fixed; inset: 0;
   z-index: 200;
   pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility 0s linear .35s, opacity .25s var(--md-motion-standard);
 }
-.palette-sheet.open { pointer-events: auto; }
+.palette-sheet.open {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  transition: visibility 0s linear 0s, opacity .25s var(--md-motion-standard);
+}
 
 .palette-scrim {
   position: absolute; inset: 0;
@@ -400,7 +411,7 @@ img { max-width: 100%; display: block; }
   border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
   box-shadow: var(--md-elevation-3);
   padding: 8px 24px 32px;
-  transform: translateY(100%);
+  transform: translateY(20px);
   transition: transform .35s var(--md-motion-emphasized);
   max-height: 85vh; overflow-y: auto;
 }
@@ -422,9 +433,10 @@ img { max-width: 100%; display: block; }
 
 .palette-grid {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
 }
+@media (min-width: 420px) { .palette-grid { grid-template-columns: repeat(6, 1fr); } }
 .preset-color {
   width: 100%; aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -484,14 +496,13 @@ img { max-width: 100%; display: block; }
     border-radius: var(--md-shape-xl);
     top: 50%; left: 50%;
     right: auto; bottom: auto;
-    transform: translate(-50%, 150%);
+    transform: translate(-50%, calc(-50% + 20px));
   }
   .palette-sheet.open .palette-panel {
     transform: translate(-50%, -50%);
   }
 }
 @media (min-width: 900px) {
-  .container { max-width: 880px; }
   .projects-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
