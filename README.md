@@ -24,14 +24,7 @@ GitHub Pages 从仓库根目录部署，`2.0/` 是源代码目录，发布时需
 - 🌓 **自动主题** —— 默认跟随系统（auto / light / dark），长按主题按钮强制自动模式
 - 💻 **平台默认色** —— Windows 桌面端默认 `#0078D4`，移动端默认 `#6750A4`
 - 🔗 **快捷链接** —— 常用站点一键跳转，自动 favicon 图标
-- 🔒 **隐藏下载页** —— `download.html`，入口快捷键 `Ctrl+Shift+G`，含 `noindex` 与 `robots.txt` 保护
 - 📱 **响应式布局** —— 自适应桌面 / 平板 / 移动端
-
-### 快捷键
-
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl+Shift+G` | 进入隐藏下载页 |
 
 ---
 
@@ -98,14 +91,7 @@ GitHub Pages deploys from the repository root. Source lives under `2.0/`; releas
 - 🌓 **Auto Theme** — follows system preference by default (auto / light / dark); long-press the theme button to force auto mode
 - 💻 **Platform Default Seed** — `#0078D4` on Windows desktop, `#6750A4` on mobile
 - 🔗 **Quick Links** — one-tap shortcuts with auto-resolved favicons
-- 🔒 **Hidden Download Page** — `download.html` accessible only via `Ctrl+Shift+G`, protected by `noindex` meta and `robots.txt`
 - 📱 **Responsive Layout** — adapts to desktop, tablet, and mobile
-
-### Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+Shift+G` | Open hidden download page |
 
 ---
 
