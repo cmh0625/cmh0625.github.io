@@ -15,10 +15,10 @@
   // ---------- 配置 ----------
   const GITHUB_USER = 'cmh0625';
   const TYPEWRITER_PHRASES = [
-    '一个在代码里找乐趣的人',
-    '喜欢把想法变成产品',
-    '永远在路上的学习者',
-    '用 Material 3 打造这个主页 ✨'
+    '新年继续在代码里找乐趣 🎆',
+    '愿 2027 万事胜意，代码无 bug',
+    '把新年的愿望写进每一行程序',
+    '用 Material 3 送上元旦祝福 ✨'
   ];
   const CONTACT_EMAIL = 'cmh110625@outlook.com';
 
@@ -30,17 +30,10 @@
   ];
 
   // 平台默认种子色：
-  //   Windows 蓝 #0078D4
-  //   其他（含手机）使用 M3 默认紫 #6750A4
+  //   本分支为「2027 元旦限定」，统一使用新年红 #C62828
+  //   （CSS 默认色板已同步为红金，这里保证重置/无缓存时仍保持主题色）
   function detectDefaultSeed() {
-    const ua = navigator.userAgent.toLowerCase();
-    const isWindows = ua.includes('windows');
-    const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua);
-
-    if (isWindows) return '#0078D4';
-    // 其他桌面（Mac/Linux）也给个偏蓝的，和 Windows 区别不大
-    if (!isMobile) return '#0078D4';
-    return '#6750A4';  // 手机：默认 M3 紫
+    return '#C62828';
   }
 
   // ---------- 状态 ----------
@@ -723,6 +716,69 @@
   // ============================================================
   // 11. 启动
   // ============================================================
+  // ============================================================
+  // 2027 元旦限定 · 倒计时 & 飘雪
+  // ============================================================
+
+  // 距离 2027 元旦的倒计时
+  function initCountdown() {
+    const card = document.getElementById('nyCountdown');
+    if (!card) return;
+
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const pad = (n) => String(n).padStart(2, '0');
+    const unitIds = ['nyDays', 'nyHours', 'nyMins', 'nySecs'];
+
+    const render = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        if (!card.dataset.done) {
+          card.dataset.done = '1';
+          card.innerHTML =
+            '<div class="ny-countdown__done">🎊 2027 元旦快乐！新的一年，继续出发 🎆</div>';
+        }
+        clearInterval(timer);
+        return;
+      }
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      [String(days), pad(hours), pad(mins), pad(secs)].forEach((val, i) => {
+        const el = document.getElementById(unitIds[i]);
+        if (el) el.textContent = val;
+      });
+    };
+
+    render();
+    const timer = setInterval(render, 1000);
+  }
+
+  // 飘雪装饰（纯视觉，无交互）
+  function initSnow() {
+    const layer = document.getElementById('nySnow');
+    if (!layer) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const glyphs = ['❄', '❅', '❆', '✦', '⁂'];
+    const COUNT = 18;
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < COUNT; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'ny-flake';
+      flake.textContent = glyphs[i % glyphs.length];
+      flake.style.left = (Math.random() * 100).toFixed(2) + '%';
+      flake.style.fontSize = (9 + Math.random() * 15).toFixed(1) + 'px';
+      flake.style.setProperty('--nx-drift', (-50 + Math.random() * 100).toFixed(0) + 'px');
+      flake.style.animationDuration = (9 + Math.random() * 11).toFixed(1) + 's';
+      flake.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+      flake.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+      frag.appendChild(flake);
+    }
+    layer.appendChild(frag);
+  }
+
   function init() {
     initTheme();
     bindEvents();
@@ -738,6 +794,8 @@
 
     startTypewriter();
     initFab();
+    initCountdown();
+    initSnow();
   }
 
   if (document.readyState === 'loading') {

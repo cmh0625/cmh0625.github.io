@@ -2,39 +2,47 @@
    Material Design 3 — 个人主页样式 v2
    ============================================================ */
 
-/* ---------- 默认色板 (种子色 #0078D4) ---------- */
+/* ---------- 默认色板 (2027 元旦限定 · 红金) ---------- */
 :root {
-  --md-sys-color-primary: #0078D4;
+  /* 主色：新年红 */
+  --md-sys-color-primary: #D32F2F;
   --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #CCE4F9;
-  --md-sys-color-on-primary-container: #001F33;
+  --md-sys-color-primary-container: #FFD9D3;
+  --md-sys-color-on-primary-container: #2D0000;
 
-  --md-sys-color-secondary: #4C637C;
+  /* 次色：暖珊瑚 */
+  --md-sys-color-secondary: #C4463C;
   --md-sys-color-on-secondary: #FFFFFF;
-  --md-sys-color-secondary-container: #D4E6F1;
-  --md-sys-color-on-secondary-container: #051E2B;
+  --md-sys-color-secondary-container: #FFE0DC;
+  --md-sys-color-on-secondary-container: #3B0A06;
 
-  --md-sys-color-tertiary: #4E615C;
+  /* 强调色：元旦金 */
+  --md-sys-color-tertiary: #C0820B;
   --md-sys-color-on-tertiary: #FFFFFF;
-  --md-sys-color-tertiary-container: #D0E6DE;
-  --md-sys-color-on-tertiary-container: #0C1E1A;
+  --md-sys-color-tertiary-container: #FFEBCB;
+  --md-sys-color-on-tertiary-container: #2A1A00;
 
   --md-sys-color-error: #B3261E;
   --md-sys-color-on-error: #FFFFFF;
 
-  --md-sys-color-surface: #FAFDFB;
-  --md-sys-color-surface-dim: #D9DCDB;
-  --md-sys-color-surface-bright: #FAFDFB;
+  /* 暖调表面 */
+  --md-sys-color-surface: #FFF8F3;
+  --md-sys-color-surface-dim: #F2E3DD;
+  --md-sys-color-surface-bright: #FFF8F3;
   --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #F2F6F4;
-  --md-sys-color-surface-container: #EDF1EF;
-  --md-sys-color-surface-container-high: #E6EBE8;
-  --md-sys-color-surface-container-highest: #E0E5E2;
+  --md-sys-color-surface-container-low: #F8ECE6;
+  --md-sys-color-surface-container: #F3E4DE;
+  --md-sys-color-surface-container-high: #EDD9D2;
+  --md-sys-color-surface-container-highest: #E7D3CC;
 
-  --md-sys-color-on-surface: #191C1A;
-  --md-sys-color-on-surface-variant: #404944;
-  --md-sys-color-outline: #707974;
-  --md-sys-color-outline-variant: #C0C9C4;
+  --md-sys-color-on-surface: #2A1310;
+  --md-sys-color-on-surface-variant: #5A4440;
+  --md-sys-color-outline: #8A7069;
+  --md-sys-color-outline-variant: #CDB8B2;
+
+  /* 元旦金 · 装饰专用（不受调色盘影响） */
+  --ny-gold: #E8A317;
+  --ny-gold-deep: #B06F00;
 
   --md-shape-xs: 4px;
   --md-shape-sm: 8px;
@@ -50,36 +58,39 @@
   --md-motion-emphasized: cubic-bezier(0.2, 0.0, 0, 1.0);
 }
 
-/* ---------- Dark 主题 ---------- */
+/* ---------- Dark 主题（红金） ---------- */
 [data-theme="dark"] {
-  --md-sys-color-primary: #6FB4F8;
-  --md-sys-color-on-primary: #003255;
-  --md-sys-color-primary-container: #004977;
-  --md-sys-color-on-primary-container: #D4E8FF;
+  --md-sys-color-primary: #FF8A80;
+  --md-sys-color-on-primary: #5E0000;
+  --md-sys-color-primary-container: #93000A;
+  --md-sys-color-on-primary-container: #FFD9D3;
 
-  --md-sys-color-secondary: #B6CADA;
-  --md-sys-color-on-secondary: #183344;
-  --md-sys-color-secondary-container: #2F4A5B;
-  --md-sys-color-on-secondary-container: #D4E6F1;
+  --md-sys-color-secondary: #FFB4A8;
+  --md-sys-color-on-secondary: #54150D;
+  --md-sys-color-secondary-container: #76231A;
+  --md-sys-color-on-secondary-container: #FFE0DC;
 
-  --md-sys-color-tertiary: #B5CAC2;
-  --md-sys-color-on-tertiary: #1D332C;
-  --md-sys-color-tertiary-container: #334A44;
-  --md-sys-color-on-tertiary-container: #D0E6DE;
+  --md-sys-color-tertiary: #FFC95F;
+  --md-sys-color-on-tertiary: #4A3300;
+  --md-sys-color-tertiary-container: #6B4A00;
+  --md-sys-color-on-tertiary-container: #FFEBCB;
 
-  --md-sys-color-surface: #111413;
-  --md-sys-color-surface-dim: #111413;
-  --md-sys-color-surface-bright: #373B39;
-  --md-sys-color-surface-container-lowest: #0C100F;
-  --md-sys-color-surface-container-low: #191C1B;
-  --md-sys-color-surface-container: #1D201F;
-  --md-sys-color-surface-container-high: #272B29;
-  --md-sys-color-surface-container-highest: #323634;
+  --md-sys-color-surface: #1B1311;
+  --md-sys-color-surface-dim: #1B1311;
+  --md-sys-color-surface-bright: #42312D;
+  --md-sys-color-surface-container-lowest: #140E0C;
+  --md-sys-color-surface-container-low: #251815;
+  --md-sys-color-surface-container: #2B1D19;
+  --md-sys-color-surface-container-high: #382521;
+  --md-sys-color-surface-container-highest: #46312C;
 
-  --md-sys-color-on-surface: #E1E3E1;
-  --md-sys-color-on-surface-variant: #C0C9C4;
-  --md-sys-color-outline: #8A938E;
-  --md-sys-color-outline-variant: #404944;
+  --md-sys-color-on-surface: #F5E3DD;
+  --md-sys-color-on-surface-variant: #D3BBB3;
+  --md-sys-color-outline: #9C857D;
+  --md-sys-color-outline-variant: #5A4440;
+
+  --ny-gold: #FFC95F;
+  --ny-gold-deep: #8A5E00;
 }
 
 /* ---------- 重置 ---------- */
@@ -379,6 +390,29 @@ img { max-width: 100%; display: block; }
 }
 .link-card:hover .link-card__arrow { transform: translateX(3px); color: var(--md-sys-color-primary); }
 
+/* 「敬请期待」占位卡 —— 尚未上线，不给箭头，弱化视觉权重 */
+.link-card--soon {
+  background-color: transparent;
+  border: 1px dashed var(--md-sys-color-outline-variant);
+  cursor: default;
+}
+.link-card--soon:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+}
+.link-card--soon:active { transform: none; }
+.link-card--soon .link-card__icon { opacity: .55; }
+.link-card--soon .link-card__name { color: var(--md-sys-color-on-surface-variant); }
+.link-card__badge {
+  flex-shrink: 0;
+  font-size: .6rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
 /* ============================================================
    调色盘 Bottom Sheet
    ============================================================ */
@@ -512,4 +546,85 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .avatar-ring { display: none; }
+}
+
+/* ============================================================
+   2027 元旦限定 · 装饰
+   ============================================================ */
+
+/* 顶部庆祝横幅 */
+.ny-banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 12px 18px;
+  border-radius: var(--md-shape-lg);
+  color: var(--md-sys-color-on-primary);
+  background: linear-gradient(120deg, var(--md-sys-color-primary) 0%, var(--ny-gold) 100%);
+  box-shadow: var(--md-elevation-2);
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.ny-banner__icon { font-size: 1.25rem; line-height: 1; }
+.ny-banner__text { font-size: .9rem; }
+.ny-banner__year { font-size: 1.05rem; font-weight: 700; }
+
+/* 倒计时卡片 */
+.ny-countdown { margin-bottom: 32px; }
+.ny-countdown__card {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.ny-countdown__unit {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 6px;
+  border-radius: var(--md-shape-md);
+  background-color: var(--md-sys-color-surface-container);
+}
+.ny-countdown__value {
+  font-size: 1.55rem; font-weight: 700; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+.ny-countdown__label {
+  font-size: .68rem; color: var(--md-sys-color-on-surface-variant);
+  margin-top: 4px; letter-spacing: .1em;
+}
+.ny-countdown__done {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 20px 16px;
+  font-size: 1.05rem; font-weight: 500;
+  border-radius: var(--md-shape-md);
+  background-color: color-mix(in srgb, var(--ny-gold) 22%, transparent);
+  color: var(--ny-gold-deep);
+}
+
+/* 飘雪 */
+.ny-snow {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.ny-flake {
+  position: absolute;
+  top: -8vh;
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: .55;
+  user-select: none;
+  animation: ny-fall linear infinite;
+}
+@keyframes ny-fall {
+  0%   { transform: translateY(-8vh) translateX(0) rotate(0deg); }
+  100% { transform: translateY(108vh) translateX(var(--nx-drift, 24px)) rotate(360deg); }
+}
+
+@media (min-width: 600px) {
+  .ny-countdown__value { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-flake { display: none; }
 }

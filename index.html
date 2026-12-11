@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0078D4" />
+  <meta name="theme-color" content="#D32F2F" />
   <meta name="robots" content="index, follow" />
-  <meta name="description" content="cmh0625 的 GitHub 个人主页" />
-  <title>cmh0625 — 个人主页</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <meta name="description" content="cmh0625 的 GitHub 个人主页 · 2027 元旦限定主题" />
+  <title>cmh0625 — 个人主页 · 2027 元旦限定</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -36,11 +36,23 @@
     </div>
   </header>
 
+  <!-- 飘雪装饰（纯装饰，无交互） -->
+  <div class="ny-snow" id="nySnow" aria-hidden="true"></div>
+
   <!-- ============ 隐藏的文件上传 ============ -->
   <input type="file" id="imageInput" accept="image/*" hidden />
 
   <!-- ============= Hero 区域 ============= -->
   <main class="container">
+
+    <!-- 2027 元旦庆祝横幅 -->
+    <div class="ny-banner">
+      <span class="ny-banner__icon">🎆</span>
+      <span class="ny-banner__text">
+        <span class="ny-banner__year">2027</span> · 元旦快乐
+      </span>
+      <span class="ny-banner__icon">🎇</span>
+    </div>
 
     <section class="hero">
       <div class="avatar-wrapper">
@@ -69,6 +81,28 @@
       </div>
     </section>
 
+    <!-- ============= 2027 元旦倒计时 ============= -->
+    <section class="ny-countdown">
+      <div class="ny-countdown__card" id="nyCountdown">
+        <div class="ny-countdown__unit">
+          <span class="ny-countdown__value" id="nyDays">--</span>
+          <span class="ny-countdown__label">天</span>
+        </div>
+        <div class="ny-countdown__unit">
+          <span class="ny-countdown__value" id="nyHours">--</span>
+          <span class="ny-countdown__label">时</span>
+        </div>
+        <div class="ny-countdown__unit">
+          <span class="ny-countdown__value" id="nyMins">--</span>
+          <span class="ny-countdown__label">分</span>
+        </div>
+        <div class="ny-countdown__unit">
+          <span class="ny-countdown__value" id="nySecs">--</span>
+          <span class="ny-countdown__label">秒</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ============= 关于我 ============= -->
     <section class="card card--elevated">
       <div class="card__header">
@@ -77,6 +111,7 @@
       <div class="card__content">
         <p>👋 欢迎来到我的主页。这里是我的个人空间，记录我学习和创造的点点滴滴。</p>
         <p class="text-muted">点左上角的 🎨 可以换主题颜色，右上角的 ☀/🌙 图标切换亮暗模式（默认自动跟随系统）。</p>
+        <p class="text-muted">🎆 现在是 <strong>2027 元旦限定主题</strong>，红金配色与倒计时只在本分支出现。</p>
       </div>
     </section>
 
@@ -142,13 +177,13 @@
         </div>
         <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
       </a>
-      <a href="#" class="btn btn--outlined" onclick="alert('敬请期待……');return false;">这里还没有东西</a>
-        <img class="link-card__icon" src="https://a.favicon.im/dailybing.com" alt="" loading="lazy" />
+      <a href="#" class="link-card link-card--soon" onclick="alert('敬请期待……');return false;">
+        <img class="link-card__icon" src="https://a.favicon.im/www.dailybing.com" alt="" loading="lazy" />
         <div class="link-card__content">
           <div class="link-card__name">敬请期待……</div>
           <div class="link-card__desc">抓紧制作中</div>
         </div>
-        <svg class="link-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        <span class="link-card__badge">Soon</span>
       </a>
     </section>
 
