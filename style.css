@@ -379,6 +379,29 @@ img { max-width: 100%; display: block; }
 }
 .link-card:hover .link-card__arrow { transform: translateX(3px); color: var(--md-sys-color-primary); }
 
+/* 「敬请期待」占位卡 —— 尚未上线，不给箭头，弱化视觉权重 */
+.link-card--soon {
+  background-color: transparent;
+  border: 1px dashed var(--md-sys-color-outline-variant);
+  cursor: default;
+}
+.link-card--soon:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+}
+.link-card--soon:active { transform: none; }
+.link-card--soon .link-card__icon { opacity: .55; }
+.link-card--soon .link-card__name { color: var(--md-sys-color-on-surface-variant); }
+.link-card__badge {
+  flex-shrink: 0;
+  font-size: .6rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
 /* ============================================================
    调色盘 Bottom Sheet
    ============================================================ */
