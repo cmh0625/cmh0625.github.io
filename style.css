@@ -2,39 +2,47 @@
    Material Design 3 — 个人主页样式 v2
    ============================================================ */
 
-/* ---------- 默认色板 (种子色 #0078D4) ---------- */
+/* ---------- 默认色板 (2026 圣诞限定 · 红绿金) ---------- */
 :root {
-  --md-sys-color-primary: #0078D4;
+  /* 主色：圣诞红 */
+  --md-sys-color-primary: #C62828;
   --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #CCE4F9;
-  --md-sys-color-on-primary-container: #001F33;
+  --md-sys-color-primary-container: #FFDAD4;
+  --md-sys-color-on-primary-container: #410001;
 
-  --md-sys-color-secondary: #4C637C;
+  /* 次色：圣诞绿 */
+  --md-sys-color-secondary: #2E7D32;
   --md-sys-color-on-secondary: #FFFFFF;
-  --md-sys-color-secondary-container: #D4E6F1;
-  --md-sys-color-on-secondary-container: #051E2B;
+  --md-sys-color-secondary-container: #C8E6C9;
+  --md-sys-color-on-secondary-container: #0A380F;
 
-  --md-sys-color-tertiary: #4E615C;
-  --md-sys-color-on-tertiary: #FFFFFF;
-  --md-sys-color-tertiary-container: #D0E6DE;
-  --md-sys-color-on-tertiary-container: #0C1E1A;
+  /* 强调色：圣诞金 */
+  --md-sys-color-tertiary: #F9A825;
+  --md-sys-color-on-tertiary: #1F1300;
+  --md-sys-color-tertiary-container: #FFE0A3;
+  --md-sys-color-on-tertiary-container: #2D1C00;
 
   --md-sys-color-error: #B3261E;
   --md-sys-color-on-error: #FFFFFF;
 
-  --md-sys-color-surface: #FAFDFB;
-  --md-sys-color-surface-dim: #D9DCDB;
-  --md-sys-color-surface-bright: #FAFDFB;
+  /* 暖奶油表面 */
+  --md-sys-color-surface: #FFFAF5;
+  --md-sys-color-surface-dim: #F0E8E2;
+  --md-sys-color-surface-bright: #FFFAF5;
   --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #F2F6F4;
-  --md-sys-color-surface-container: #EDF1EF;
-  --md-sys-color-surface-container-high: #E6EBE8;
-  --md-sys-color-surface-container-highest: #E0E5E2;
+  --md-sys-color-surface-container-low: #FBF3EC;
+  --md-sys-color-surface-container: #F6ECE4;
+  --md-sys-color-surface-container-high: #F0E4DA;
+  --md-sys-color-surface-container-highest: #EADCD0;
 
-  --md-sys-color-on-surface: #191C1A;
-  --md-sys-color-on-surface-variant: #404944;
-  --md-sys-color-outline: #707974;
-  --md-sys-color-outline-variant: #C0C9C4;
+  --md-sys-color-on-surface: #261714;
+  --md-sys-color-on-surface-variant: #5C4A44;
+  --md-sys-color-outline: #8C7A72;
+  --md-sys-color-outline-variant: #D0BFB7;
+
+  /* 圣诞金 · 装饰专用 */
+  --xmas-gold: #F9A825;
+  --xmas-gold-deep: #A86A00;
 
   --md-shape-xs: 4px;
   --md-shape-sm: 8px;
@@ -50,36 +58,39 @@
   --md-motion-emphasized: cubic-bezier(0.2, 0.0, 0, 1.0);
 }
 
-/* ---------- Dark 主题 ---------- */
+/* ---------- Dark 主题（圣诞红绿金） ---------- */
 [data-theme="dark"] {
-  --md-sys-color-primary: #6FB4F8;
-  --md-sys-color-on-primary: #003255;
-  --md-sys-color-primary-container: #004977;
-  --md-sys-color-on-primary-container: #D4E8FF;
+  --md-sys-color-primary: #FF8A80;
+  --md-sys-color-on-primary: #550000;
+  --md-sys-color-primary-container: #93000A;
+  --md-sys-color-on-primary-container: #FFDAD4;
 
-  --md-sys-color-secondary: #B6CADA;
-  --md-sys-color-on-secondary: #183344;
-  --md-sys-color-secondary-container: #2F4A5B;
-  --md-sys-color-on-secondary-container: #D4E6F1;
+  --md-sys-color-secondary: #A5D6A7;
+  --md-sys-color-on-secondary: #0A2E0D;
+  --md-sys-color-secondary-container: #1B5E20;
+  --md-sys-color-on-secondary-container: #C8E6C9;
 
-  --md-sys-color-tertiary: #B5CAC2;
-  --md-sys-color-on-tertiary: #1D332C;
-  --md-sys-color-tertiary-container: #334A44;
-  --md-sys-color-on-tertiary-container: #D0E6DE;
+  --md-sys-color-tertiary: #FFD54F;
+  --md-sys-color-on-tertiary: #3D2800;
+  --md-sys-color-tertiary-container: #6D4F00;
+  --md-sys-color-on-tertiary-container: #FFE0A3;
 
-  --md-sys-color-surface: #111413;
-  --md-sys-color-surface-dim: #111413;
-  --md-sys-color-surface-bright: #373B39;
-  --md-sys-color-surface-container-lowest: #0C100F;
-  --md-sys-color-surface-container-low: #191C1B;
-  --md-sys-color-surface-container: #1D201F;
-  --md-sys-color-surface-container-high: #272B29;
-  --md-sys-color-surface-container-highest: #323634;
+  --md-sys-color-surface: #1A1412;
+  --md-sys-color-surface-dim: #1A1412;
+  --md-sys-color-surface-bright: #3A2E29;
+  --md-sys-color-surface-container-lowest: #100B0A;
+  --md-sys-color-surface-container-low: #221914;
+  --md-sys-color-surface-container: #2A1F1A;
+  --md-sys-color-surface-container-high: #372923;
+  --md-sys-color-surface-container-highest: #45332C;
 
-  --md-sys-color-on-surface: #E1E3E1;
-  --md-sys-color-on-surface-variant: #C0C9C4;
-  --md-sys-color-outline: #8A938E;
-  --md-sys-color-outline-variant: #404944;
+  --md-sys-color-on-surface: #F5E6E1;
+  --md-sys-color-on-surface-variant: #D5C1B9;
+  --md-sys-color-outline: #9C8A82;
+  --md-sys-color-outline-variant: #5C4A44;
+
+  --xmas-gold: #FFD54F;
+  --xmas-gold-deep: #8A6800;
 }
 
 /* ---------- 重置 ---------- */
@@ -535,4 +546,257 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .avatar-ring { display: none; }
+}
+
+/* ============================================================
+   2027 元旦限定 · 装饰
+   ============================================================ */
+
+/* 顶部庆祝横幅 */
+.ny-banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 12px 18px;
+  border-radius: var(--md-shape-lg);
+  color: var(--md-sys-color-on-primary);
+  background: linear-gradient(120deg, var(--md-sys-color-primary) 0%, var(--xmas-gold) 100%);
+  box-shadow: var(--md-elevation-2);
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.ny-banner__icon { font-size: 1.25rem; line-height: 1; }
+.ny-banner__text { font-size: .9rem; }
+.ny-banner__year { font-size: 1.05rem; font-weight: 700; }
+
+/* 倒计时卡片 */
+.ny-countdown { margin-bottom: 32px; }
+.ny-countdown__card {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.ny-countdown__unit {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 6px;
+  border-radius: var(--md-shape-md);
+  background-color: var(--md-sys-color-surface-container);
+}
+.ny-countdown__value {
+  font-size: 1.55rem; font-weight: 700; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+.ny-countdown__label {
+  font-size: .68rem; color: var(--md-sys-color-on-surface-variant);
+  margin-top: 4px; letter-spacing: .1em;
+}
+.ny-countdown__done {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 20px 16px;
+  font-size: 1.05rem; font-weight: 500;
+  border-radius: var(--md-shape-md);
+  background-color: color-mix(in srgb, var(--xmas-gold) 22%, transparent);
+  color: var(--xmas-gold-deep);
+}
+
+/* 飘雪 */
+.ny-snow {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.ny-flake {
+  position: absolute;
+  top: -8vh;
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: .55;
+  user-select: none;
+  animation: ny-fall linear infinite;
+}
+@keyframes ny-fall {
+  0%   { transform: translateY(-8vh) translateX(0) rotate(0deg); }
+  100% { transform: translateY(108vh) translateX(var(--nx-drift, 24px)) rotate(360deg); }
+}
+
+@media (min-width: 600px) {
+  .ny-countdown__value { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-flake { display: none; }
+}
+
+/* ============================================================
+   2027 元旦限定 · 烟花 & 交互
+   ============================================================ */
+
+/* 烟花画布：全屏覆盖，不拦截鼠标 */
+.ny-fireworks {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* 操作提示 */
+.ny-fw-hint {
+  position: fixed;
+  left: 50%; bottom: 28px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-size: .8rem;
+  font-weight: 500;
+  box-shadow: var(--md-elevation-2);
+  z-index: 70;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity .4s var(--md-motion-standard), transform .4s var(--md-motion-standard);
+}
+.ny-fw-hint.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+/* 锁定红金配色：隐藏调色盘与重置按钮（跨年主题不可改色） */
+#colorPickerBtn, #resetColorBtn {
+  display: none !important;
+}
+
+/* ============================================================
+   2027 元旦限定 · 音效开关 / 极光 / 祝福 / 许愿墙
+   ============================================================ */
+
+/* 音效开关：根据状态显示对应图标 */
+#nySoundToggle .ny-snd-on { display: block; }
+#nySoundToggle .ny-snd-off { display: none; }
+#nySoundToggle.is-off .ny-snd-on { display: none; }
+#nySoundToggle.is-off .ny-snd-off { display: block; }
+
+/* 极光画布：衬在内容下方，不拦截鼠标 */
+.ny-aurora {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 祝福语浮现层 */
+.ny-blessing-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 65;
+}
+.ny-blessing {
+  position: absolute;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-primary);
+  background: linear-gradient(120deg, var(--md-sys-color-primary), var(--xmas-gold));
+  padding: 4px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: var(--md-elevation-2);
+  animation: ny-blessing-rise 2.6s var(--md-motion-standard) forwards;
+}
+@keyframes ny-blessing-rise {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  70%  { opacity: 1; transform: translate(-50%, -120%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(.95); }
+}
+
+/* 许愿墙 */
+.wish-form {
+  display: flex; gap: 10px; margin-bottom: 10px;
+}
+.wish-input {
+  flex: 1; min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--md-shape-md);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-size: .9rem;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+}
+.wish-input:focus {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 25%, transparent);
+}
+.wish-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+.wish-tip { font-size: .72rem; margin-bottom: 14px; }
+.wish-tip.flash { color: var(--md-sys-color-primary); font-weight: 600; }
+.wish-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.wish-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: .8rem;
+  max-width: 100%;
+}
+.wish-chip__name {
+  font-weight: 600;
+  opacity: .8;
+  flex-shrink: 0;
+}
+.wish-chip__text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-blessing { animation-duration: .01ms; }
+}
+
+/* ============================================================
+   2026 圣诞限定 · 可点击圣诞树
+   ============================================================ */
+.xmas-tree {
+  width: 92px; height: 115px;
+  cursor: pointer;
+  outline: none;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.18));
+  transition: transform .2s var(--md-motion-standard), filter .2s;
+}
+.xmas-tree:hover, .xmas-tree:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  filter: drop-shadow(0 6px 14px rgba(198,40,40,.4));
+}
+.xmas-tree:active { transform: scale(.96); }
+.xmas-tree__star {
+  font-size: 15px;
+  fill: var(--xmas-gold);
+  animation: xmas-star-pulse 2s ease-in-out infinite;
+}
+@keyframes xmas-star-pulse {
+  0%, 100% { opacity: .65; }
+  50% { opacity: 1; filter: drop-shadow(0 0 5px var(--xmas-gold)); }
+}
+.xmas-tree__light {
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: .3; }
+  50% { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-tree__star, .xmas-tree__light { animation: none; opacity: 1; }
+}
+
+/* 圣诞树点亮瞬间 */
+.xmas-tree.is-lit {
+  filter: drop-shadow(0 0 18px var(--xmas-gold)) drop-shadow(0 0 30px rgba(198,40,40,.55));
 }
