@@ -41,6 +41,120 @@
   let dynamicSeed = null;
 
   // ============================================================
+  // 2027 元旦限定 · 烟花音效（WebAudio 合成，无需音频文件）
+  // ============================================================
+  const nyAudio = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensure() {
+      if (!enabled) return null;
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      } catch (e) { return null; }
+    }
+
+    // 首次用户交互时解锁音频（浏览器自动播放策略）
+    function unlock() { ensure(); }
+
+    // 发射："咻" —— 短促上扬
+    function launch() {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(380, t);
+      osc.frequency.exponentialRampToValueAtTime(1200, t + 0.18);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.1, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    }
+
+    // 爆炸："嘭" —— 低频冲击 + 噪声
+    function explode() {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime;
+
+      const osc = ac.createOscillator();
+      const g1 = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(50, t + 0.25);
+      g1.gain.setValueAtTime(0.28, t);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(g1).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+
+      const dur = 0.22;
+      const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const noise = ac.createBufferSource();
+      noise.buffer = buf;
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.16, t);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2200, t);
+      lp.frequency.exponentialRampToValueAtTime(600, t + dur);
+      noise.connect(lp).connect(g2).connect(ac.destination);
+      noise.start(t);
+      noise.stop(t + dur);
+    }
+
+    // 零点钟声：C-E-G-C 上行
+    function chime() {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const tt = t + i * 0.28;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, tt);
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(0.24, tt + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + 1.2);
+        osc.connect(g).connect(ac.destination);
+        osc.start(tt);
+        osc.stop(tt + 1.25);
+      });
+    }
+
+    function setEnabled(v) {
+      enabled = !!v;
+      if (enabled) ensure();
+      return enabled;
+    }
+    function isEnabled() { return enabled; }
+
+    return { unlock, launch, explode, chime, setEnabled, isEnabled };
+  })();
+
+  // 新年祝福语
+  const NY_BLESSINGS = [
+    '万事胜意', '新年快乐', '代码无 bug', '所求皆所愿',
+    '前路坦荡', '得偿所愿', '平安喜乐', '步步高升',
+    '心想事成', '福暖四季', '顺遂无忧', '好运连连',
+    '奔赴热爱', '目之所及皆美好', '日日有欢喜', '岁岁常安康'
+  ];
+
+  // ============================================================
   // 1. 主题系统（支持 auto）
   // ============================================================
   function initTheme() {
@@ -736,6 +850,13 @@
           card.dataset.done = '1';
           card.innerHTML =
             '<div class="ny-countdown__done">🎊 2027 元旦快乐！新的一年，继续出发 🎆</div>';
+          // 零点钟声 + 跨年烟花齐放
+          nyAudio.chime();
+          const cx = window.innerWidth / 2;
+          const cy = window.innerHeight * 0.4;
+          for (let round = 0; round < 3; round++) {
+            setTimeout(() => nyFireworksBurst(cx, cy, 5), round * 900);
+          }
         }
         clearInterval(timer);
         return;
@@ -779,23 +900,463 @@
     layer.appendChild(frag);
   }
 
+  // ============================================================
+  // 2027 元旦限定 · 点击烟花
+  // ============================================================
+
+  // 模块级引用，供倒计时零点时调用
+  let launchFirework = null;
+  // 模块级引用，供烟花爆炸时浮现祝福语
+  let showBlessing = null;
+
+  function initFireworks() {
+    const canvas = document.getElementById('nyFireworks');
+    if (!canvas) return;
+    // 用户主动点击的烟花始终可用（这是明确的用户请求，不受 reduced-motion 限制）
+
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // 跨年配色（红金为主，多彩点缀）
+    const COLORS = [
+      '#ff3b30', '#ff5e3a', '#ff8a3d', '#ffb300', '#ffd166',
+      '#ffe066', '#ff6b9d', '#ff9ec4', '#ffd1dc', '#ffffff'
+    ];
+
+    // 五种爆炸样式
+    const STYLES = [
+      { name: 'sphere',       count: 72, spread: 1.0, trail: 0.0 },
+      { name: 'ring',         count: 64, spread: 1.1, trail: 0.3 },
+      { name: 'chrysanthemum', count: 96, spread: 1.5, trail: 0.6 },
+      { name: 'palm',         count: 42, spread: 0.8, trail: 1.4 },
+      { name: 'double',       count: 84, spread: 1.2, trail: 0.4 }
+    ];
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    const particles = [];
+    const rockets = [];
+
+    // 发射：火箭从底部升到点击点，再爆炸
+    function launch(x, y) {
+      const startX = rand(W * 0.15, W * 0.85);
+      const startY = H + 20;
+      const dx = x - startX;
+      const dy = y - startY;
+      const dist = Math.hypot(dx, dy) || 1;
+      const speed = dist / 26;   // 约 0.5s 到达
+      rockets.push({
+        x: startX, y: startY,
+        vx: (dx / dist) * speed,
+        vy: (dy / dist) * speed,
+        color: pick(COLORS),
+        style: pick(STYLES),
+        targetY: Math.max(y, 40),
+        trail: []
+      });
+      nyAudio.launch();
+    }
+    launchFirework = launch;
+
+    function explode(rocket) {
+      const { x, y, color, style } = rocket;
+      const outer = pick(COLORS);
+      for (let i = 0; i < style.count; i++) {
+        const angle = (Math.PI * 2 * i) / style.count + rand(-0.06, 0.06);
+        const speed = rand(1.4, 4.6) * style.spread;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: rand(0.011, 0.02),
+          size: rand(1.6, 3.3),
+          color: Math.random() < 0.7 ? color : outer,
+          trail: style.trail
+        });
+      }
+      // 中心闪光
+      particles.push({ x, y, vx: 0, vy: 0, life: 1, decay: 0.05, size: 15, color: '#ffffff', flash: true });
+      nyAudio.explode();
+      if (showBlessing && Math.random() < 0.45) showBlessing(x, y);
+    }
+
+    function step() {
+      // 淡出画布内容（用 destination-out，不会给页面染色）
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+
+      // 火箭升空
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 14) r.trail.shift();
+
+        for (let j = 0; j < r.trail.length; j++) {
+          const t = r.trail[j];
+          ctx.globalAlpha = (j / r.trail.length) * 0.6;
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = r.color;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.y <= r.targetY) {
+          explode(r);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // 粒子
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        if (p.flash) {
+          p.life -= p.decay;
+          ctx.globalAlpha = Math.max(0, p.life);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * (2 - p.life));
+          grad.addColorStop(0, p.color);
+          grad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (2 - p.life), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (p.life <= 0) particles.splice(i, 1);
+          continue;
+        }
+        p.vy += 0.03;
+        p.vx *= 0.99;
+        p.vy *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.trail > 0) {
+          ctx.globalAlpha = p.life * p.trail;
+          ctx.beginPath();
+          ctx.arc(p.x - p.vx * 2, p.y - p.vy * 2, p.size * p.life * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    let rafId = null;
+
+    // 点击 / 触屏空白处放烟花
+    function onPointer(e) {
+      const t = e.target;
+      if (t && t.closest && t.closest('button, a, input, label, .link-card, .chip, .palette-sheet, .palette-panel, .ny-fw-hint')) return;
+      nyAudio.unlock();
+      launch(e.clientX, e.clientY);
+      hideHint();
+    }
+    document.addEventListener('pointerdown', onPointer);
+
+    // 提示自动隐藏
+    const hint = document.getElementById('nyFwHint');
+    function hideHint() {
+      if (hint && !hint.classList.contains('hidden')) hint.classList.add('hidden');
+    }
+    if (hint) setTimeout(hideHint, 8000);
+
+    step();
+  }
+
+  // ============================================================
+  // 2027 元旦限定 · 祝福语浮现
+  // ============================================================
+  function initBlessings() {
+    const layer = document.getElementById('nyBlessingLayer');
+    if (!layer) return;
+    let active = 0;
+    const MAX_ACTIVE = 6;
+
+    function show(x, y) {
+      if (active >= MAX_ACTIVE) return;
+      const text = NY_BLESSINGS[Math.floor(Math.random() * NY_BLESSINGS.length)];
+      const el = document.createElement('span');
+      el.className = 'ny-blessing';
+      el.textContent = '✨ ' + text + ' ✨';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      layer.appendChild(el);
+      active++;
+      el.addEventListener('animationend', () => {
+        el.remove();
+        active--;
+      });
+    }
+    showBlessing = show;
+  }
+
+  // ============================================================
+  // 2027 元旦限定 · 极光背景
+  // ============================================================
+  function initAurora() {
+    const canvas = document.getElementById('nyAurora');
+    if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let t = 0;
+    let raf = null;
+
+    function step() {
+      t += 0.004;
+      ctx.clearRect(0, 0, W, H);
+
+      const bands = 3;
+      for (let b = 0; b < bands; b++) {
+        const baseY = H * (0.10 + b * 0.05);
+        const amp = 36 + b * 22;
+        const speed = 0.6 + b * 0.35;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 8) {
+          const y = baseY
+            + Math.sin(x * 0.0042 + t * speed + b) * amp
+            + Math.sin(x * 0.011 - t * speed * 1.3) * amp * 0.4;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, baseY + amp);
+        grad.addColorStop(0, 'rgba(255,77,61,' + (0.10 - b * 0.02).toFixed(3) + ')');
+        grad.addColorStop(0.6, 'rgba(255,179,0,' + (0.06 - b * 0.015).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255,179,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      raf = requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  // ============================================================
+  // 2027 元旦限定 · 新年许愿墙
+  // ============================================================
+  const WISH_STORAGE = 'ny2027-wishes';
+  const WISH_SEED = [
+    { name: 'cmh0625', text: '愿 2027 万事胜意，代码无 bug' },
+    { name: '访客', text: '新的一年，所求皆所愿' }
+  ];
+
+  function initWishWall() {
+    const form = document.getElementById('nyWishForm');
+    const input = document.getElementById('nyWishText');
+    const grid = document.getElementById('nyWishGrid');
+    if (!form || !input || !grid) return;
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(WISH_STORAGE);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return WISH_SEED.slice();
+    }
+    function save(list) {
+      try { localStorage.setItem(WISH_STORAGE, JSON.stringify(list)); } catch (e) {}
+    }
+
+    const wishes = load();
+
+    function render() {
+      grid.innerHTML = '';
+      wishes.slice(-60).reverse().forEach((w) => {
+        const el = document.createElement('div');
+        el.className = 'wish-chip';
+        const name = w.name
+          ? '<span class="wish-chip__name">' + escapeHtml(w.name) + '</span>'
+          : '';
+        el.innerHTML = name + '<span class="wish-chip__text">' + escapeHtml(w.text) + '</span>';
+        grid.appendChild(el);
+      });
+    }
+
+    function flashTip(msg) {
+      const tip = document.getElementById('nyWishTip');
+      if (!tip) return;
+      tip.textContent = msg;
+      tip.classList.add('flash');
+      setTimeout(() => tip.classList.remove('flash'), 1800);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) {
+        flashTip('愿望不能为空哦');
+        input.focus();
+        return;
+      }
+      wishes.push({ name: '你', text: text.slice(0, 40) });
+      if (wishes.length > 60) wishes.splice(0, wishes.length - 60);
+      save(wishes);
+      input.value = '';
+      render();
+      flashTip('愿望已写下，愿成真 🎆');
+      if (launchFirework) launchFirework(window.innerWidth / 2, window.innerHeight * 0.35);
+    });
+
+    render();
+  }
+
+  // ============================================================
+  // 2027 元旦限定 · 跨年前 10 分钟自动烟花预热
+  // ============================================================
+  function initAutoFireworks() {
+    if (!launchFirework) return;
+    // 自动播放尊重系统减少动效偏好；用户手动点击的烟花不受此限制
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    let timeoutId = null;
+    let stopped = false;
+
+    function loop() {
+      if (stopped) return;
+      const diff = target - Date.now();
+      // 跨年前 10 分钟 到 跨年后 5 分钟，自动放烟花
+      if (diff <= 10 * 60 * 1000 && diff > -5 * 60 * 1000) {
+        launchFirework(
+          Math.random() * window.innerWidth,
+          Math.random() * window.innerHeight * 0.5
+        );
+      }
+      timeoutId = setTimeout(loop, 1200 + Math.random() * 1800);
+    }
+
+    function stop() {
+      stopped = true;
+      if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+    }
+    function start() {
+      if (!stopped) return;
+      stopped = false;
+      loop();
+    }
+
+    // 页面不可见时暂停，节省资源
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    loop();
+  }
+
+  // ============================================================
+  // 2027 元旦限定 · 音效开关
+  // ============================================================
+  function initSoundToggle() {
+    const btn = document.getElementById('nySoundToggle');
+    if (!btn) return;
+
+    function sync() {
+      const on = nyAudio.isEnabled();
+      btn.classList.toggle('is-off', !on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? '关闭烟花音效' : '开启烟花音效');
+      btn.setAttribute('title', on ? '关闭烟花音效' : '开启烟花音效');
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      nyAudio.unlock();
+      nyAudio.setEnabled(!nyAudio.isEnabled());
+      sync();
+    });
+
+    sync();
+  }
+
+  // 跨年零点：连续放几轮烟花
+  function nyFireworksBurst(cx, cy, n) {
+    if (!launchFirework) return;
+    n = n || 6;
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        launchFirework(
+          cx + (Math.random() - 0.5) * 360,
+          cy + (Math.random() - 0.5) * 180
+        );
+      }, i * 200);
+    }
+  }
+
   function init() {
     initTheme();
     bindEvents();
 
-    // 恢复颜色 or 应用平台默认色
-    const savedSeed = localStorage.getItem('m3-seed');
-    if (savedSeed) {
-      applyPalette(savedSeed);
-      document.getElementById('resetColorBtn').style.display = 'inline-flex';
-    } else {
-      applyPalette(detectDefaultSeed());
-    }
+    // 2027 元旦限定：红金配色由 CSS 固定提供，
+    // 不调用 applyPalette，忽略本地保存的种子色，跨年期间不可改色。
 
     startTypewriter();
     initFab();
     initCountdown();
+    initAurora();
     initSnow();
+    initFireworks();
+    initBlessings();
+    initWishWall();
+    initSoundToggle();
+    initAutoFireworks();
   }
 
   if (document.readyState === 'loading') {

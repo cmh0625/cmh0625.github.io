@@ -33,11 +33,30 @@
         <!-- 暗色: Lucide moon -->
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
       </button>
+      <!-- 烟花音效开关 -->
+      <button class="icon-btn" id="nySoundToggle" aria-label="烟花音效开关" aria-pressed="true" title="烟花音效开关">
+        <svg class="ny-snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg class="ny-snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- 飘雪装饰（纯装饰，无交互） -->
   <div class="ny-snow" id="nySnow" aria-hidden="true"></div>
+
+  <!-- 极光背景（衬在内容下方） -->
+  <canvas class="ny-aurora" id="nyAurora" aria-hidden="true"></canvas>
+
+  <!-- 点击烟花画布（全屏覆盖，不拦截鼠标） -->
+  <canvas class="ny-fireworks" id="nyFireworks"></canvas>
+
+  <!-- 祝福语浮现层 -->
+  <div class="ny-blessing-layer" id="nyBlessingLayer" aria-hidden="true"></div>
+
+  <!-- 操作提示 -->
+  <div class="ny-fw-hint" id="nyFwHint" role="status" aria-live="polite">
+    🎆 点击页面任意空白处放烟花
+  </div>
 
   <!-- ============ 隐藏的文件上传 ============ -->
   <input type="file" id="imageInput" accept="image/*" hidden />
@@ -110,8 +129,8 @@
       </div>
       <div class="card__content">
         <p>👋 欢迎来到我的主页。这里是我的个人空间，记录我学习和创造的点点滴滴。</p>
-        <p class="text-muted">点左上角的 🎨 可以换主题颜色，右上角的 ☀/🌙 图标切换亮暗模式（默认自动跟随系统）。</p>
-        <p class="text-muted">🎆 现在是 <strong>2027 元旦限定主题</strong>，红金配色与倒计时只在本分支出现。</p>
+        <p class="text-muted">🎆 点击页面空白处可以放烟花（右上角 🔊 可开关音效），☀/🌙 图标切换亮暗模式（默认自动跟随系统）。</p>
+        <p class="text-muted">🎆 现在是 <strong>2027 元旦限定主题</strong>，红金配色已锁定，倒计时、烟花与许愿墙只在本分支出现。</p>
       </div>
     </section>
 
@@ -198,6 +217,21 @@
           <button class="chip chip--tonal">Python</button>
           <button class="chip chip--tonal">C++</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ============= 新年许愿墙 ============= -->
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">🎆 新年许愿墙</h2>
+      </div>
+      <div class="card__content">
+        <form class="wish-form" id="nyWishForm">
+          <input type="text" id="nyWishText" class="wish-input" maxlength="40" placeholder="写下你的新年愿望……" autocomplete="off" />
+          <button type="submit" class="btn btn--filled">许愿</button>
+        </form>
+        <p class="text-muted wish-tip" id="nyWishTip">愿望保存在本机，仅本设备可见</p>
+        <div class="wish-grid" id="nyWishGrid"></div>
       </div>
     </section>
 

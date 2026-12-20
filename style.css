@@ -628,3 +628,134 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   .ny-flake { display: none; }
 }
+
+/* ============================================================
+   2027 元旦限定 · 烟花 & 交互
+   ============================================================ */
+
+/* 烟花画布：全屏覆盖，不拦截鼠标 */
+.ny-fireworks {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* 操作提示 */
+.ny-fw-hint {
+  position: fixed;
+  left: 50%; bottom: 28px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-size: .8rem;
+  font-weight: 500;
+  box-shadow: var(--md-elevation-2);
+  z-index: 70;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity .4s var(--md-motion-standard), transform .4s var(--md-motion-standard);
+}
+.ny-fw-hint.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+/* 锁定红金配色：隐藏调色盘与重置按钮（跨年主题不可改色） */
+#colorPickerBtn, #resetColorBtn {
+  display: none !important;
+}
+
+/* ============================================================
+   2027 元旦限定 · 音效开关 / 极光 / 祝福 / 许愿墙
+   ============================================================ */
+
+/* 音效开关：根据状态显示对应图标 */
+#nySoundToggle .ny-snd-on { display: block; }
+#nySoundToggle .ny-snd-off { display: none; }
+#nySoundToggle.is-off .ny-snd-on { display: none; }
+#nySoundToggle.is-off .ny-snd-off { display: block; }
+
+/* 极光画布：衬在内容下方，不拦截鼠标 */
+.ny-aurora {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 祝福语浮现层 */
+.ny-blessing-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 65;
+}
+.ny-blessing {
+  position: absolute;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-primary);
+  background: linear-gradient(120deg, var(--md-sys-color-primary), var(--ny-gold));
+  padding: 4px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: var(--md-elevation-2);
+  animation: ny-blessing-rise 2.6s var(--md-motion-standard) forwards;
+}
+@keyframes ny-blessing-rise {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  70%  { opacity: 1; transform: translate(-50%, -120%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(.95); }
+}
+
+/* 许愿墙 */
+.wish-form {
+  display: flex; gap: 10px; margin-bottom: 10px;
+}
+.wish-input {
+  flex: 1; min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--md-shape-md);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-size: .9rem;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+}
+.wish-input:focus {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 25%, transparent);
+}
+.wish-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+.wish-tip { font-size: .72rem; margin-bottom: 14px; }
+.wish-tip.flash { color: var(--md-sys-color-primary); font-weight: 600; }
+.wish-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.wish-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: .8rem;
+  max-width: 100%;
+}
+.wish-chip__name {
+  font-weight: 600;
+  opacity: .8;
+  flex-shrink: 0;
+}
+.wish-chip__text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-blessing { animation-duration: .01ms; }
+}
